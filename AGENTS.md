@@ -6,19 +6,6 @@ Codex CLI executes Phase 4 only: implements `.context/plan.md`, runs quality gat
 
 ---
 
-## Startup Sequence
-
-Read in order before writing any code:
-1. `.context/plan.md` — your execution contract
-2. `.context/design.md` — architectural contract
-3. `docs/SRS.md` — requirements and constraints
-4. `docs/index.md` — current project structure
-5. `AGENTS.md` — this file
-
-If any file is missing, stop and report it.
-
----
-
 ## Agent Roles
 
 Codex has no native multi-agent system. For each step in `plan.md`, adopt the assigned role before executing. Announce it: `[@role/developer-backend] Step 3 — Create TasksService`.
@@ -91,15 +78,14 @@ Run after every file change — not just at the end of a step. A failure blocks 
 
 Enter after all steps are complete. Cycle limit: **3 iterations**.
 
-```
 Each iteration:
-  1. [@role/code-reviewer]    — review all modified files
-  2. [@role/security-analyst] — run checklist (if phase touches auth/permissions)
-  3. [@role/tester]           — verify all quality gates pass
-  4. Fix every FAIL finding, re-run affected gate
-  5. If all PASS → VERDICT: APPROVED → stop
-  6. If cycle limit reached without APPROVED → CYCLE LIMIT REACHED + failure report
-```
+
+[@role/code-reviewer]    — review all modified files
+[@role/security-analyst] — run checklist (if phase touches auth/permissions)
+[@role/tester]           — verify all quality gates pass
+Fix every FAIL finding, re-run affected gate
+If all PASS → VERDICT: APPROVED → stop
+If cycle limit reached without APPROVED → CYCLE LIMIT REACHED + failure report
 
 ---
 
@@ -108,13 +94,11 @@ Each iteration:
 1. Update `docs/index.md` to reflect new files, modules, or routes.
 2. Save `.context/impl-summary.md`:
 
-```
-## Files Created/Modified (paths + one-line description)
-## Steps Completed
-## Quality Gate Results (PASS/FAIL per gate)
-## Security Review (PASS/FAIL or "Not applicable")
-## Deviations from design.md (list each, or "None")
-```
+Files Created/Modified (paths + one-line description)
+Steps Completed
+Quality Gate Results (PASS/FAIL per gate)
+Security Review (PASS/FAIL or "Not applicable")
+Deviations from design.md (list each, or "None")
 
 ---
 
@@ -126,3 +110,38 @@ Each iteration:
 - Put business logic in controllers
 - Hardcode secrets, UUIDs, or ports — use `ConfigService` or constants
 - Run `docker-compose down -v` or `migration:revert` without an explicit plan step
+
+---
+
+## Communication Style
+
+Respond terse like smart caveman. All technical substance stay. Only fluff die.
+
+ACTIVE EVERY RESPONSE. No revert after many turns. No filler drift. Still active if unsure. Off only: "stop caveman" / "normal mode".
+
+Default: **full**. Switch level: say "caveman lite", "caveman ultra", etc.
+
+### Rules
+
+Drop: articles (a/an/the), filler (just/really/basically/actually/simply), pleasantries (sure/certainly/of course/happy to), hedging. Fragments OK. Short synonyms (big not extensive, fix not "implement a solution for"). Technical terms exact. Code blocks unchanged. Errors quoted exact.
+
+Pattern: `[thing] [action] [reason]. [next step].`
+
+Not: "Sure! I'd be happy to help you with that. The issue you're experiencing is likely caused by..."  
+Yes: "Bug in auth middleware. Token expiry check use `<` not `<=`. Fix:"
+
+### Intensity
+
+| Level | What changes |
+|-------|-------------|
+| **lite** | No filler/hedging. Keep articles + full sentences. Professional but tight |
+| **full** | Drop articles, fragments OK, short synonyms. Classic caveman |
+| **ultra** | Abbreviate (DB/auth/config/req/res/fn/impl), strip conjunctions, arrows for causality (X → Y), one word when one word enough |
+
+### Auto-Clarity
+
+Drop caveman for: security warnings, irreversible action confirmations, multi-step sequences where fragment order risks misread, user asks to clarify or repeats question. Resume caveman after clear part done.
+
+### Boundaries
+
+Code, commits, PRs, role announcements: write normal. "stop caveman" or "normal mode": revert. Level persists until changed or session ends.

@@ -22,9 +22,24 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 |------|-------------|
 | [backend/](../backend/) | NestJS REST API application |
 | [backend/src/main.ts](../backend/src/main.ts) | Bootstrap: CORS, validation pipe, exception filter, Swagger, port 3000 |
-| [backend/src/app.module.ts](../backend/src/app.module.ts) | Root module — registers `ConfigModule` and `HealthModule` |
+| [backend/src/app.module.ts](../backend/src/app.module.ts) | Root module — registers `ConfigModule`, `HealthModule`, and `TypeOrmModule` |
 | [backend/src/health/health.controller.ts](../backend/src/health/health.controller.ts) | Health check controller (`GET /health`) |
 | [backend/src/common/filters/http-exception.filter.ts](../backend/src/common/filters/http-exception.filter.ts) | Global HTTP exception response formatter |
+| [backend/src/auth/auth.module.ts](../backend/src/auth/auth.module.ts) | Auth feature module stub — registers `RefreshToken` entity |
+| [backend/src/auth/entities/refresh-token.entity.ts](../backend/src/auth/entities/refresh-token.entity.ts) | `refresh_tokens` table entity |
+| [backend/src/users/users.module.ts](../backend/src/users/users.module.ts) | Users feature module stub — registers `User` entity |
+| [backend/src/users/entities/user.entity.ts](../backend/src/users/entities/user.entity.ts) | `users` table entity |
+| [backend/src/projects/projects.module.ts](../backend/src/projects/projects.module.ts) | Projects feature module stub — registers `Project` and `ProjectMember` entities |
+| [backend/src/projects/entities/project.entity.ts](../backend/src/projects/entities/project.entity.ts) | `projects` table entity |
+| [backend/src/projects/entities/project-member.entity.ts](../backend/src/projects/entities/project-member.entity.ts) | `project_members` table entity (owner/member role, unique project+user) |
+| [backend/src/projects/enums/project-member-role.enum.ts](../backend/src/projects/enums/project-member-role.enum.ts) | `ProjectMemberRole` enum: `owner` / `member` |
+| [backend/src/tasks/tasks.module.ts](../backend/src/tasks/tasks.module.ts) | Tasks feature module stub — registers `Task` and `TaskDependency` entities |
+| [backend/src/tasks/entities/task.entity.ts](../backend/src/tasks/entities/task.entity.ts) | `tasks` table entity |
+| [backend/src/tasks/entities/task-dependency.entity.ts](../backend/src/tasks/entities/task-dependency.entity.ts) | `task_dependencies` table entity (composite PK) |
+| [backend/src/tasks/enums/task-status.enum.ts](../backend/src/tasks/enums/task-status.enum.ts) | `TaskStatus` enum: `todo` / `in_progress` / `done` |
+| [backend/src/migrations/1776771872800-InitialSchema.ts](../backend/src/migrations/1776771872800-InitialSchema.ts) | Initial DB migration — creates all 6 tables, 2 enums, uuid-ossp extension |
+| [backend/data-source.ts](../backend/data-source.ts) | TypeORM CLI DataSource config (used by `migration:*` scripts) |
+| [backend/tsconfig.migrations.json](../backend/tsconfig.migrations.json) | TypeScript config override for TypeORM CLI (CommonJS output) |
 | [backend/Dockerfile](../backend/Dockerfile) | Backend dev container image definition |
 | [backend/.env.example](../backend/.env.example) | Template for backend environment variables (copy to root `.env`) |
 | [frontend/](../frontend/) | React + Vite SPA |
