@@ -18,6 +18,7 @@ Fill values in `.env`, then start the stack:
 
 ```bash
 docker-compose up --build
+docker compose exec backend npm run migration:run
 ```
 
 ## Environment Variables

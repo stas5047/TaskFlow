@@ -26,6 +26,9 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [backend/src/health/health.controller.ts](../backend/src/health/health.controller.ts) | Health check controller (`GET /health`) |
 | [backend/src/common/filters/http-exception.filter.ts](../backend/src/common/filters/http-exception.filter.ts) | Global HTTP exception response formatter |
 | [backend/src/common/guards/jwt-auth.guard.ts](../backend/src/common/guards/jwt-auth.guard.ts) | Shared JWT guard extending `AuthGuard('jwt')` |
+| [backend/src/common/decorators/roles.decorator.ts](../backend/src/common/decorators/roles.decorator.ts) | `@Roles()` decorator and `ROLES_KEY` metadata key for project role checks |
+| [backend/src/common/guards/project-role.guard.ts](../backend/src/common/guards/project-role.guard.ts) | Project membership/role guard (`404` for non-members, `403` for insufficient role) |
+| [backend/src/common/guards/project-role.guard.spec.ts](../backend/src/common/guards/project-role.guard.spec.ts) | Unit tests for `ProjectRoleGuard` behavior |
 | [backend/src/auth/auth.module.ts](../backend/src/auth/auth.module.ts) | Auth module wiring: `AuthService`, `TokenService`, `JwtStrategy`, `AuthController`, `JwtModule`, `PassportModule` |
 | [backend/src/auth/auth.controller.ts](../backend/src/auth/auth.controller.ts) | Auth endpoints: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout` |
 | [backend/src/auth/auth.service.ts](../backend/src/auth/auth.service.ts) | Auth orchestration for register, login, refresh rotation, logout |
@@ -42,7 +45,16 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [backend/src/users/users.service.ts](../backend/src/users/users.service.ts) | Users repository wrapper methods (`findByEmail`, `findById`, `create`) |
 | [backend/src/users/dto/user-profile.dto.ts](../backend/src/users/dto/user-profile.dto.ts) | User profile response DTO |
 | [backend/src/users/entities/user.entity.ts](../backend/src/users/entities/user.entity.ts) | `users` table entity |
-| [backend/src/projects/projects.module.ts](../backend/src/projects/projects.module.ts) | Projects feature module - registers `Project` and `ProjectMember` entities |
+| [backend/src/projects/projects.module.ts](../backend/src/projects/projects.module.ts) | Projects feature module wiring (`ProjectsService`, `ProjectsController`, `ProjectRoleGuard`, repositories for `Project`, `ProjectMember`, `Task`) |
+| [backend/src/projects/projects.controller.ts](../backend/src/projects/projects.controller.ts) | Projects endpoints: `GET /projects`, `POST /projects`, `POST /projects/join`, `GET/PATCH/DELETE /projects/:id`, `GET /projects/:id/invite-code` |
+| [backend/src/projects/projects.service.ts](../backend/src/projects/projects.service.ts) | Projects business logic: create/update/delete, join by invite code, role-aware access checks, task progress aggregation |
+| [backend/src/projects/projects.service.spec.ts](../backend/src/projects/projects.service.spec.ts) | Unit tests for `ProjectsService` |
+| [backend/src/projects/dto/create-project.dto.ts](../backend/src/projects/dto/create-project.dto.ts) | Request DTO for project creation (`title`, `description`) |
+| [backend/src/projects/dto/update-project.dto.ts](../backend/src/projects/dto/update-project.dto.ts) | Request DTO for project updates (`title?`, `description?`) |
+| [backend/src/projects/dto/join-project.dto.ts](../backend/src/projects/dto/join-project.dto.ts) | Request DTO for joining by invite code |
+| [backend/src/projects/dto/project-summary.dto.ts](../backend/src/projects/dto/project-summary.dto.ts) | Response DTOs: `TaskProgressDto`, `ProjectSummaryDto` |
+| [backend/src/projects/dto/project-detail.dto.ts](../backend/src/projects/dto/project-detail.dto.ts) | Response DTOs: `ProjectWeightsDto`, `ProjectDetailDto` (owner-only optional `inviteCode`) |
+| [backend/src/projects/dto/invite-code-response.dto.ts](../backend/src/projects/dto/invite-code-response.dto.ts) | Response DTO for invite code endpoint |
 | [backend/src/projects/entities/project.entity.ts](../backend/src/projects/entities/project.entity.ts) | `projects` table entity |
 | [backend/src/projects/entities/project-member.entity.ts](../backend/src/projects/entities/project-member.entity.ts) | `project_members` table entity (owner/member role, unique project+user) |
 | [backend/src/projects/enums/project-member-role.enum.ts](../backend/src/projects/enums/project-member-role.enum.ts) | `ProjectMemberRole` enum: `owner` / `member` |
