@@ -1,10 +1,10 @@
-# TaskFlow - Documentation Index
+ï»¿# TaskFlow - Documentation Index
 
 ## Overview
 
 Full-stack PoC for managing project tasks with automatic priority calculation.
 
-**Stack**: React + Vite (TypeScript) · NestJS · PostgreSQL · Docker Compose  
+**Stack**: React + Vite (TypeScript) Â· NestJS Â· PostgreSQL Â· Docker Compose  
 **Thesis topic**: Development of an Information System for Project Task Management
 
 ---
@@ -56,7 +56,17 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [backend/Dockerfile](../backend/Dockerfile) | Backend dev container image definition |
 | [backend/.env.example](../backend/.env.example) | Template for backend environment variables (copy to root `.env`) |
 | [frontend/](../frontend/) | React + Vite SPA |
-| [frontend/src/App.tsx](../frontend/src/App.tsx) | Root route component (`TaskFlow` app shell with React Router) |
+| [frontend/src/App.tsx](../frontend/src/App.tsx) | App router + session-restore flow (`/login`, `/register`, `/projects`) |
+| [frontend/src/components/layout/ProtectedRoute.tsx](../frontend/src/components/layout/ProtectedRoute.tsx) | Auth gate component with session-restore loading UI |
+| [frontend/src/store/auth.store.ts](../frontend/src/store/auth.store.ts) | Zustand auth state + token localStorage lifecycle |
+| [frontend/src/api/axios.ts](../frontend/src/api/axios.ts) | Main axios client with auth header + 401 refresh/retry interceptors |
+| [frontend/src/api/refresh.ts](../frontend/src/api/refresh.ts) | Isolated refresh-token caller + shared refresh promise |
+| [frontend/src/services/auth.service.ts](../frontend/src/services/auth.service.ts) | Frontend auth API wrappers (`register`, `login`, `refresh`, `logout`, `getMe`) |
+| [frontend/src/pages/LoginPage.tsx](../frontend/src/pages/LoginPage.tsx) | Login form page (zod + react-hook-form + shadcn) |
+| [frontend/src/pages/RegisterPage.tsx](../frontend/src/pages/RegisterPage.tsx) | Register form page (zod + react-hook-form + shadcn) |
+| [frontend/src/schemas/auth.schemas.ts](../frontend/src/schemas/auth.schemas.ts) | Zod schemas + inferred form types for auth pages |
+| [frontend/src/types/auth.types.ts](../frontend/src/types/auth.types.ts) | Shared TypeScript interfaces for auth payload/state |
+| [frontend/src/types/axios.d.ts](../frontend/src/types/axios.d.ts) | Axios module augmentation for `_retry` interceptor flag |
 | [frontend/src/lib/utils.ts](../frontend/src/lib/utils.ts) | `cn()` utility for conditional Tailwind class merging (shadcn) |
 | [frontend/vite.config.ts](../frontend/vite.config.ts) | Vite config - `@` alias and Vitest jsdom environment |
 | [frontend/Dockerfile](../frontend/Dockerfile) | Frontend dev container image definition |
