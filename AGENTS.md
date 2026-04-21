@@ -92,7 +92,6 @@ If cycle limit reached without APPROVED → CYCLE LIMIT REACHED + failure report
 ## Final Output
 
 1. Update `docs/index.md` to reflect new files, modules, or routes.
-2. Save `.context/impl-summary.md`:
 
 Files Created/Modified (paths + one-line description)
 Steps Completed

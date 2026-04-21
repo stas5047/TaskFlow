@@ -1,10 +1,10 @@
-# TaskFlow — Documentation Index
+# TaskFlow - Documentation Index
 
 ## Overview
 
 Full-stack PoC for managing project tasks with automatic priority calculation.
 
-**Stack**: React + Vite (TypeScript) · NestJS · PostgreSQL · Docker Compose  
+**Stack**: React + Vite (TypeScript) � NestJS � PostgreSQL � Docker Compose  
 **Thesis topic**: Development of an Information System for Project Task Management
 
 ---
@@ -22,22 +22,35 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 |------|-------------|
 | [backend/](../backend/) | NestJS REST API application |
 | [backend/src/main.ts](../backend/src/main.ts) | Bootstrap: CORS, validation pipe, exception filter, Swagger, port 3000 |
-| [backend/src/app.module.ts](../backend/src/app.module.ts) | Root module — registers `ConfigModule`, `HealthModule`, and `TypeOrmModule` |
+| [backend/src/app.module.ts](../backend/src/app.module.ts) | Root module with `ConfigModule`, `TypeOrmModule`, `HealthModule`, `ProjectsModule`, `TasksModule`, `AuthModule`, `UsersModule` |
 | [backend/src/health/health.controller.ts](../backend/src/health/health.controller.ts) | Health check controller (`GET /health`) |
 | [backend/src/common/filters/http-exception.filter.ts](../backend/src/common/filters/http-exception.filter.ts) | Global HTTP exception response formatter |
-| [backend/src/auth/auth.module.ts](../backend/src/auth/auth.module.ts) | Auth feature module stub — registers `RefreshToken` entity |
+| [backend/src/common/guards/jwt-auth.guard.ts](../backend/src/common/guards/jwt-auth.guard.ts) | Shared JWT guard extending `AuthGuard('jwt')` |
+| [backend/src/auth/auth.module.ts](../backend/src/auth/auth.module.ts) | Auth module wiring: `AuthService`, `TokenService`, `JwtStrategy`, `AuthController`, `JwtModule`, `PassportModule` |
+| [backend/src/auth/auth.controller.ts](../backend/src/auth/auth.controller.ts) | Auth endpoints: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout` |
+| [backend/src/auth/auth.service.ts](../backend/src/auth/auth.service.ts) | Auth orchestration for register, login, refresh rotation, logout |
+| [backend/src/auth/token.service.ts](../backend/src/auth/token.service.ts) | JWT pair generation, refresh token verify/revoke |
+| [backend/src/auth/strategies/jwt.strategy.ts](../backend/src/auth/strategies/jwt.strategy.ts) | Passport JWT strategy mapping access token payload to `req.user` |
+| [backend/src/auth/dto/register.dto.ts](../backend/src/auth/dto/register.dto.ts) | Register request DTO with validators and Swagger metadata |
+| [backend/src/auth/dto/login.dto.ts](../backend/src/auth/dto/login.dto.ts) | Login request DTO with validators and Swagger metadata |
+| [backend/src/auth/dto/refresh.dto.ts](../backend/src/auth/dto/refresh.dto.ts) | Refresh request DTO |
+| [backend/src/auth/dto/logout.dto.ts](../backend/src/auth/dto/logout.dto.ts) | Logout request DTO |
+| [backend/src/auth/dto/auth-response.dto.ts](../backend/src/auth/dto/auth-response.dto.ts) | Auth response DTO `{ accessToken, refreshToken, user }` |
 | [backend/src/auth/entities/refresh-token.entity.ts](../backend/src/auth/entities/refresh-token.entity.ts) | `refresh_tokens` table entity |
-| [backend/src/users/users.module.ts](../backend/src/users/users.module.ts) | Users feature module stub — registers `User` entity |
+| [backend/src/users/users.module.ts](../backend/src/users/users.module.ts) | Users module wiring with `UsersService`, `UsersController` |
+| [backend/src/users/users.controller.ts](../backend/src/users/users.controller.ts) | Users endpoint: `GET /users/me` |
+| [backend/src/users/users.service.ts](../backend/src/users/users.service.ts) | Users repository wrapper methods (`findByEmail`, `findById`, `create`) |
+| [backend/src/users/dto/user-profile.dto.ts](../backend/src/users/dto/user-profile.dto.ts) | User profile response DTO |
 | [backend/src/users/entities/user.entity.ts](../backend/src/users/entities/user.entity.ts) | `users` table entity |
-| [backend/src/projects/projects.module.ts](../backend/src/projects/projects.module.ts) | Projects feature module stub — registers `Project` and `ProjectMember` entities |
+| [backend/src/projects/projects.module.ts](../backend/src/projects/projects.module.ts) | Projects feature module - registers `Project` and `ProjectMember` entities |
 | [backend/src/projects/entities/project.entity.ts](../backend/src/projects/entities/project.entity.ts) | `projects` table entity |
 | [backend/src/projects/entities/project-member.entity.ts](../backend/src/projects/entities/project-member.entity.ts) | `project_members` table entity (owner/member role, unique project+user) |
 | [backend/src/projects/enums/project-member-role.enum.ts](../backend/src/projects/enums/project-member-role.enum.ts) | `ProjectMemberRole` enum: `owner` / `member` |
-| [backend/src/tasks/tasks.module.ts](../backend/src/tasks/tasks.module.ts) | Tasks feature module stub — registers `Task` and `TaskDependency` entities |
+| [backend/src/tasks/tasks.module.ts](../backend/src/tasks/tasks.module.ts) | Tasks feature module - registers `Task` and `TaskDependency` entities |
 | [backend/src/tasks/entities/task.entity.ts](../backend/src/tasks/entities/task.entity.ts) | `tasks` table entity |
 | [backend/src/tasks/entities/task-dependency.entity.ts](../backend/src/tasks/entities/task-dependency.entity.ts) | `task_dependencies` table entity (composite PK) |
 | [backend/src/tasks/enums/task-status.enum.ts](../backend/src/tasks/enums/task-status.enum.ts) | `TaskStatus` enum: `todo` / `in_progress` / `done` |
-| [backend/src/migrations/1776771872800-InitialSchema.ts](../backend/src/migrations/1776771872800-InitialSchema.ts) | Initial DB migration — creates all 6 tables, 2 enums, uuid-ossp extension |
+| [backend/src/migrations/1776771872800-InitialSchema.ts](../backend/src/migrations/1776771872800-InitialSchema.ts) | Initial DB migration - creates all 6 tables, 2 enums, uuid-ossp extension |
 | [backend/data-source.ts](../backend/data-source.ts) | TypeORM CLI DataSource config (used by `migration:*` scripts) |
 | [backend/tsconfig.migrations.json](../backend/tsconfig.migrations.json) | TypeScript config override for TypeORM CLI (CommonJS output) |
 | [backend/Dockerfile](../backend/Dockerfile) | Backend dev container image definition |
@@ -45,7 +58,7 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [frontend/](../frontend/) | React + Vite SPA |
 | [frontend/src/App.tsx](../frontend/src/App.tsx) | Root route component (`TaskFlow` app shell with React Router) |
 | [frontend/src/lib/utils.ts](../frontend/src/lib/utils.ts) | `cn()` utility for conditional Tailwind class merging (shadcn) |
-| [frontend/vite.config.ts](../frontend/vite.config.ts) | Vite config — `@` alias and Vitest jsdom environment |
+| [frontend/vite.config.ts](../frontend/vite.config.ts) | Vite config - `@` alias and Vitest jsdom environment |
 | [frontend/Dockerfile](../frontend/Dockerfile) | Frontend dev container image definition |
 | [docker-compose.yml](../docker-compose.yml) | Orchestrates backend + frontend + PostgreSQL services |
 | [.gitignore](../.gitignore) | Root ignore rules for env files, dist, and node_modules |
