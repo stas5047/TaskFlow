@@ -58,7 +58,15 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [backend/src/projects/entities/project.entity.ts](../backend/src/projects/entities/project.entity.ts) | `projects` table entity |
 | [backend/src/projects/entities/project-member.entity.ts](../backend/src/projects/entities/project-member.entity.ts) | `project_members` table entity (owner/member role, unique project+user) |
 | [backend/src/projects/enums/project-member-role.enum.ts](../backend/src/projects/enums/project-member-role.enum.ts) | `ProjectMemberRole` enum: `owner` / `member` |
-| [backend/src/tasks/tasks.module.ts](../backend/src/tasks/tasks.module.ts) | Tasks feature module - registers `Task` and `TaskDependency` entities |
+| [backend/src/priority/priority.module.ts](../backend/src/priority/priority.module.ts) | Priority feature module wiring (`PriorityService`, repositories for `Task` and `Project`) |
+| [backend/src/priority/priority.service.ts](../backend/src/priority/priority.service.ts) | Priority score calculator and project-wide synchronous recalculation |
+| [backend/src/tasks/tasks.module.ts](../backend/src/tasks/tasks.module.ts) | Tasks feature module wiring (`TasksService`, `TasksController`, `ProjectRoleGuard`, repositories for `Task`, `TaskDependency`, `Project`, `ProjectMember`) |
+| [backend/src/tasks/tasks.controller.ts](../backend/src/tasks/tasks.controller.ts) | Task endpoints: `GET/POST /projects/:id/tasks`, `GET/PATCH/DELETE /projects/:id/tasks/:taskId`, `PATCH /projects/:id/tasks/:taskId/status` |
+| [backend/src/tasks/tasks.service.ts](../backend/src/tasks/tasks.service.ts) | Task business logic: membership check, CRUD, dependency validation/replacement, status update, priority recalculation |
+| [backend/src/tasks/dto/create-task.dto.ts](../backend/src/tasks/dto/create-task.dto.ts) | Request DTO for task creation (`title`, `description?`, `deadline?`, `assigneeId?`, `criticality`, `dependsOnTaskIds?`) |
+| [backend/src/tasks/dto/update-task.dto.ts](../backend/src/tasks/dto/update-task.dto.ts) | Request DTO for task update (`PartialType(CreateTaskDto)`) |
+| [backend/src/tasks/dto/update-task-status.dto.ts](../backend/src/tasks/dto/update-task-status.dto.ts) | Request DTO for task status update (`status`) |
+| [backend/src/tasks/dto/task-response.dto.ts](../backend/src/tasks/dto/task-response.dto.ts) | Response DTOs for tasks API (`AssigneeDto`, `DependsOnDto`, `TaskResponseDto`) |
 | [backend/src/tasks/entities/task.entity.ts](../backend/src/tasks/entities/task.entity.ts) | `tasks` table entity |
 | [backend/src/tasks/entities/task-dependency.entity.ts](../backend/src/tasks/entities/task-dependency.entity.ts) | `task_dependencies` table entity (composite PK) |
 | [backend/src/tasks/enums/task-status.enum.ts](../backend/src/tasks/enums/task-status.enum.ts) | `TaskStatus` enum: `todo` / `in_progress` / `done` |
