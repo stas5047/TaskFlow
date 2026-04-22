@@ -6,6 +6,7 @@ import {
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Test, TestingModule } from '@nestjs/testing';
 import { DataSource, ObjectLiteral, Repository } from 'typeorm';
+import { PriorityService } from '../priority/priority.service';
 import { Task } from '../tasks/entities/task.entity';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { ProjectMember } from './entities/project-member.entity';
@@ -33,6 +34,7 @@ describe('ProjectsService', () => {
   let memberRepository: MockRepository<ProjectMember>;
   let taskRepository: MockRepository<Task>;
   let dataSource: { transaction: jest.Mock };
+  let priorityService: { recalculateForProject: jest.Mock };
 
   const userId = 'user-1';
   const projectId = 'project-1';
@@ -103,11 +105,19 @@ describe('ProjectsService', () => {
           provide: DataSource,
           useValue: dataSource,
         },
+        {
+          provide: PriorityService,
+          useValue: {
+            recalculateForProject: jest.fn().mockResolvedValue(undefined),
+          },
+        },
       ],
     }).compile();
 
     service = module.get<ProjectsService>(ProjectsService);
+    priorityService = module.get(PriorityService);
     mockedNanoid.mockReset();
+    priorityService.recalculateForProject.mockClear();
   });
 
   it('create success', async () => {
@@ -348,6 +358,73 @@ describe('ProjectsService', () => {
     expect(projectRepository.save).toHaveBeenCalled();
     expect(result.project.title).toBe('Renamed');
     expect(result.role).toBe(ProjectMemberRole.OWNER);
+  });
+
+  it('update with weights assigns weight columns before save', async () => {
+    projectRepository.findOne?.mockResolvedValue({ ...baseProject });
+    projectRepository.save?.mockImplementation((project: Project) =>
+      Promise.resolve(project),
+    );
+    mockTaskProgressQueryBuilder({ total: '2', done: '1' });
+
+    await service.update(projectId, userId, {
+      weights: { urgency: 0.6, criticality: 0.2, dependencies: 0.2 },
+    });
+
+    expect(projectRepository.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        weightUrgency: 0.6,
+        weightCriticality: 0.2,
+        weightDependencies: 0.2,
+      }),
+    );
+  });
+
+  it('update with weights calls recalculateForProject exactly once with correct projectId', async () => {
+    projectRepository.findOne?.mockResolvedValue({ ...baseProject });
+    projectRepository.save?.mockImplementation((project: Project) =>
+      Promise.resolve(project),
+    );
+    mockTaskProgressQueryBuilder({ total: '2', done: '1' });
+
+    await service.update(projectId, userId, {
+      weights: { urgency: 0.6, criticality: 0.2, dependencies: 0.2 },
+    });
+
+    expect(priorityService.recalculateForProject).toHaveBeenCalledTimes(1);
+    expect(priorityService.recalculateForProject).toHaveBeenCalledWith(
+      projectId,
+    );
+  });
+
+  it('update without weights does not call recalculateForProject', async () => {
+    projectRepository.findOne?.mockResolvedValue({ ...baseProject });
+    projectRepository.save?.mockImplementation((project: Project) =>
+      Promise.resolve(project),
+    );
+    mockTaskProgressQueryBuilder({ total: '2', done: '1' });
+
+    await service.update(projectId, userId, { title: 'Only title' });
+
+    expect(priorityService.recalculateForProject).not.toHaveBeenCalled();
+  });
+
+  it('update without weights does not mutate weight columns', async () => {
+    projectRepository.findOne?.mockResolvedValue({ ...baseProject });
+    projectRepository.save?.mockImplementation((project: Project) =>
+      Promise.resolve(project),
+    );
+    mockTaskProgressQueryBuilder({ total: '2', done: '1' });
+
+    await service.update(projectId, userId, { title: 'No weights' });
+
+    expect(projectRepository.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        weightUrgency: baseProject.weightUrgency,
+        weightCriticality: baseProject.weightCriticality,
+        weightDependencies: baseProject.weightDependencies,
+      }),
+    );
   });
 
   it('delete success', async () => {

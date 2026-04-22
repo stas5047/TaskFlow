@@ -1,356 +1,356 @@
-<!DOCTYPE html>
+/us<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskFlow — Phase 9: Kanban Board Prototype</title>
+  <title>TaskFlow — Phase 10 Prototype: Weight Configuration</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
   <style>
-    /* ── Design Tokens (from index.css :root) ── */
+    /* ─── Design Tokens ─────────────────────────────────────────────── */
     :root {
-      --background: #fff;
-      --foreground: #0a0a0a;
-      --card: #fff;
-      --muted: #f5f5f5;
-      --muted-fg: #8a8a8a;
-      --border: #e5e5e5;
-      --input: #e8e8e8;
-      --primary: #0a0a0a;
-      --primary-fg: #fafafa;
-      --destructive: #dc2626;
-      --destructive-bg: #fff1f1;
-      --destructive-border: #fecaca;
-      --font-sans: 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
-      --shadow-card: 0 1px 3px rgb(0 0 0 / 7%), 0 1px 2px rgb(0 0 0 / 4%);
-      --shadow-card-hover: 0 4px 16px rgb(0 0 0 / 8%), 0 1px 3px rgb(0 0 0 / 5%);
-      --radius: 0.625rem;
-      --radius-sm: calc(var(--radius) * 0.6);
-      --radius-md: calc(var(--radius) * 0.8);
-
-      /* Criticality tokens */
-      --criticality-low-bg: var(--muted);
-      --criticality-low-fg: var(--muted-fg);
-      --criticality-medium-bg: #dbeafe;
-      --criticality-medium-fg: #1e40af;
-      --criticality-high-bg: #fef9c3;
-      --criticality-high-fg: #854d0e;
-      --criticality-extra-high-bg: #ffe4cc;
-      --criticality-extra-high-fg: #9a3412;
-      --criticality-max-bg: #f3e8ff;
-      --criticality-max-fg: #6b21a8;
+      --background:           #ffffff;
+      --foreground:           #0a0a0a;
+      --card:                 #ffffff;
+      --muted:                #f5f5f5;
+      --muted-fg:             #8a8a8a;
+      --border:               #e5e5e5;
+      --input:                #e8e8e8;
+      --primary:              #0a0a0a;
+      --primary-fg:           #fafafa;
+      --destructive:          #dc2626;
+      --destructive-bg:       #fff1f1;
+      --destructive-border:   #fecaca;
+      --radius:               0.625rem;
+      --radius-sm:            calc(var(--radius) * 0.6);
+      --radius-md:            calc(var(--radius) * 0.8);
+      --font-sans:            'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif:           'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --shadow-card:          0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-card-hover:    0 4px 16px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
     }
 
+    /* ─── Reset + Base ──────────────────────────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: var(--font-sans);
       background: var(--background);
       color: var(--foreground);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      font-size: 0.875rem;
     }
+    button { cursor: pointer; font-family: inherit; }
+    input  { font-family: inherit; outline: none; }
 
-    /* ── Navbar ── */
+    /* ─── Animations ────────────────────────────────────────────────── */
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spin  { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+    /* ─── Navbar ────────────────────────────────────────────────────── */
     .navbar {
       position: fixed;
-      top: 0;
-      width: 100%;
+      top: 0; left: 0; right: 0;
       height: 3rem;
-      z-index: 10;
-      background: var(--card);
       border-bottom: 1px solid var(--border);
+      background: var(--card);
       display: flex;
       align-items: center;
       padding: 0 1.75rem;
-      justify-content: space-between;
+      z-index: 100;
     }
     .navbar-logo {
       font-family: var(--font-serif);
       font-style: italic;
-      font-size: 1.25rem;
+      font-size: 1.875rem;
       letter-spacing: -0.03em;
       color: var(--foreground);
-    }
-    .navbar-user {
-      font-size: 0.8125rem;
-      color: var(--muted-fg);
+      line-height: 1;
     }
 
-    /* ── Page layout ── */
-    .project-detail-page {
+    /* ─── Buttons ───────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 2.375rem;
+      padding: 0 1rem;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      transition: opacity 0.15s ease, transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn--primary  { background: var(--primary); color: var(--primary-fg); }
+    .btn--primary:hover { opacity: 0.86; }
+    .btn--primary:active { opacity: 0.74; transform: scale(0.99); }
+    .btn--primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .btn--secondary { background: var(--card); color: var(--foreground); border: 1px solid var(--border); }
+    .btn--secondary:hover { background: var(--muted); }
+    .btn--destructive { background: var(--destructive); color: var(--primary-fg); }
+    .btn--destructive:hover { opacity: 0.86; }
+
+    /* ─── Settings Page Layout ──────────────────────────────────────── */
+    .settings-page {
       min-height: 100vh;
       padding-top: 3rem;
       background: var(--background);
     }
-    .project-detail-content {
-      max-width: 72rem;
+    .settings-content {
+      max-width: 42rem;
       margin: 0 auto;
       padding: 2rem 1.75rem;
       animation: fadeSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
-    .detail-header {
+    .settings-header {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
-      margin-bottom: 1.5rem;
-      gap: 1rem;
+      margin-bottom: 1.375rem;
     }
-    .detail-title {
+    .settings-title {
       font-size: 1.1875rem;
       font-weight: 600;
       letter-spacing: -0.03em;
       line-height: 1.2;
     }
-    .settings-link {
-      font-size: 0.8125rem;
-      font-weight: 500;
-      color: var(--muted-fg);
-      text-decoration: underline;
-      text-decoration-color: var(--border);
-      text-underline-offset: 2px;
-    }
-
-    /* ── Tabs ── */
-    .tabs-bar {
-      display: flex;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 1.375rem;
-    }
-    .tab-btn {
+    .settings-back-link {
       background: none;
       border: none;
-      border-bottom: 2px solid transparent;
-      padding: 0 0.125rem 0.625rem;
-      margin-right: 1.5rem;
-      font-size: 0.875rem;
+      padding: 0;
+      color: var(--foreground);
+      font-size: 0.8125rem;
       font-weight: 500;
-      color: var(--muted-fg);
+      text-decoration: underline;
+      text-decoration-color: #d4d4d4;
+      text-underline-offset: 2px;
+      transition: text-decoration-color 0.15s ease;
       cursor: pointer;
-      margin-bottom: -1px;
-      transition: color 0.15s ease, border-color 0.15s ease;
     }
-    .tab-btn:hover { color: var(--foreground); }
-    .tab-btn.active {
-      color: var(--foreground);
-      border-bottom-color: var(--foreground);
-    }
+    .settings-back-link:hover { text-decoration-color: var(--foreground); }
 
-    /* ── Kanban Board ── */
-    .kanban-board {
-      padding-top: 0.25rem;
-    }
-    .kanban-board__columns {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
-      align-items: start;
-    }
-
-    /* ── Kanban Column ── */
-    .kanban-column {
-      background: var(--muted);
-      border-radius: var(--radius);
-      padding: 0.75rem;
-      min-height: 12rem;
-      transition: background 0.15s ease;
-    }
-    .kanban-column--over {
-      background: var(--input);
-    }
-    .kanban-column__header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 0.75rem;
-    }
-    .kanban-column__label {
-      font-size: 0.8125rem;
-      font-weight: 500;
-      color: var(--foreground);
-    }
-    .kanban-column__count {
-      font-size: 0.625rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted-fg);
-      background: var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.125rem 0.375rem;
-    }
-    .kanban-column__cards {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-    .kanban-column__empty {
-      font-size: 0.8125rem;
-      color: var(--muted-fg);
-      text-align: center;
-      padding: 1rem 0;
-    }
-
-    /* ── Kanban Card ── */
-    .kanban-card {
-      background: var(--card);
+    /* ─── Settings Sections ─────────────────────────────────────────── */
+    .settings-section {
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius);
+      background: var(--card);
       box-shadow: var(--shadow-card);
-      padding: 0.75rem;
-      cursor: pointer;
-      transition: box-shadow 0.15s ease;
-      outline: none;
+      padding: 1.75rem 1.75rem 1.5rem;
+      margin-bottom: 1rem;
     }
-    .kanban-card:hover {
-      box-shadow: var(--shadow-card-hover);
+    .settings-section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.875rem;
     }
-    .kanban-card:focus-visible {
-      border-color: var(--foreground);
-      box-shadow: 0 0 0 3px rgb(10 10 10 / 6%);
+    .settings-section-desc {
+      font-size: 0.8125rem;
+      color: var(--muted-fg);
+      line-height: 1.4;
+      margin-bottom: 0.875rem;
     }
-    .kanban-card--dragging {
-      opacity: 0.5;
+
+    /* ─── Invite Code Section ───────────────────────────────────────── */
+    .settings-invite-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
     }
-    .kanban-card--drag-preview {
-      cursor: grabbing;
-      box-shadow: var(--shadow-card-hover);
-      transform: rotate(1.5deg) scale(1.02);
-      border-color: var(--foreground);
+    .settings-invite-code {
+      flex: 1;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.875rem;
+      letter-spacing: 0.04em;
+      color: var(--foreground);
+      background: var(--muted);
+      border-radius: var(--radius-sm);
+      padding: 0.375rem 0.75rem;
     }
-    .kanban-card__title {
+    .settings-copy-btn {
+      color: var(--foreground);
+      white-space: nowrap;
+      height: 2.375rem;
+      padding: 0 0.875rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--card);
       font-size: 0.875rem;
       font-weight: 500;
-      color: var(--foreground);
-      margin: 0 0 0.375rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
-    .kanban-card__meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.375rem;
+    .settings-copy-btn:hover { background: var(--muted); }
+
+    /* ─── Danger Zone ───────────────────────────────────────────────── */
+    .settings-delete-section {
+      border: 1px solid var(--destructive-border);
+      border-radius: var(--radius);
+      background: var(--destructive-bg);
+      padding: 1.75rem 1.75rem 1.5rem;
+      margin-bottom: 1rem;
     }
-    .kanban-card__assignee {
-      font-size: 0.8125rem;
-      color: var(--muted-fg);
-    }
-    .kanban-card__deadline {
-      font-size: 0.8125rem;
-      color: var(--muted-fg);
-    }
-    .kanban-card__deadline--past {
-      color: var(--destructive);
+    .settings-delete-section .settings-section-title { color: var(--destructive); }
+    .settings-delete-btn {
+      height: 2.375rem;
+      padding: 0 1rem;
+      border-radius: var(--radius-md);
+      border: 0;
+      background: var(--destructive);
+      color: var(--primary-fg);
+      font-size: 0.875rem;
       font-weight: 500;
+      transition: opacity 0.15s ease;
     }
-    .kanban-card__footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 0.375rem;
+    .settings-delete-btn:hover { opacity: 0.86; }
+
+    /* ─── Form Primitives ───────────────────────────────────────────── */
+    .form-label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--foreground);
+      margin-bottom: 0.3125rem;
+      line-height: 1;
     }
-    .kanban-card__criticality {
+    .form-input {
+      width: 100%;
+      border: 1px solid var(--input);
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      color: var(--foreground);
+      background: var(--background);
+      height: 2.375rem;
+      padding: 0 0.75rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .form-input:focus {
+      border-color: var(--foreground);
+      box-shadow: 0 0 0 3px rgba(10,10,10,0.06);
+    }
+    .form-input--error {
+      border-color: var(--destructive);
+      box-shadow: 0 0 0 3px rgba(220,38,38,0.08);
+    }
+    .form-message {
       font-size: 0.75rem;
-      font-weight: 500;
-      padding: 0.125rem 0.375rem;
-      border-radius: var(--radius-sm);
+      line-height: 1.2;
+      font-weight: 400;
     }
-    .kanban-card__score {
-      font-size: 0.8125rem;
-      font-weight: 600;
-      color: var(--foreground);
-      font-variant-numeric: tabular-nums;
+    .form-footer {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.375rem;
+      justify-content: flex-end;
     }
 
-    /* ── Criticality badge classes ── */
-    .criticality-low    { background: var(--criticality-low-bg);    color: var(--criticality-low-fg); }
-    .criticality-medium { background: var(--criticality-medium-bg); color: var(--criticality-medium-fg); }
-    .criticality-high   { background: var(--criticality-high-bg);   color: var(--criticality-high-fg); }
-    .criticality-extra-high { background: var(--criticality-extra-high-bg); color: var(--criticality-extra-high-fg); }
-    .criticality-max    { background: var(--criticality-max-bg);    color: var(--criticality-max-fg); }
-
-    /* ── Server error (reused) ── */
-    .server-error {
+    /* ─── Server Error Inline ───────────────────────────────────────── */
+    .server-error-inline {
       display: flex;
       align-items: flex-start;
       gap: 0.5rem;
-      padding: 0.75rem 0.875rem;
+      padding: 0.625rem 0.75rem;
       background: var(--destructive-bg);
       border: 1px solid var(--destructive-border);
       border-radius: var(--radius-md);
       color: var(--destructive);
       font-size: 0.8125rem;
       line-height: 1.4;
+      margin-top: 0.875rem;
       opacity: 0;
       max-height: 0;
       overflow: hidden;
       pointer-events: none;
       transition: opacity 0.2s ease, max-height 0.25s ease, margin-top 0.2s ease;
     }
-    .server-error.visible {
+    .server-error-inline.visible {
       opacity: 1;
-      max-height: 6rem;
-      margin-top: 0.875rem;
+      max-height: 5rem;
       pointer-events: auto;
     }
 
-    /* ── Member read-only banner ── */
-    .read-only-banner {
-      display: inline-flex;
-      align-items: center;
+    /* ─── NEW: Weight Configuration ─────────────────────────────────── */
+    .weights-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .weights-field {
+      display: flex;
+      flex-direction: column;
       gap: 0.375rem;
-      font-size: 0.75rem;
+    }
+    .weights-sum-display {
+      font-size: 0.8125rem;
       font-weight: 500;
+      margin-bottom: 0.5rem;
+      transition: color 0.15s ease;
+    }
+    .settings-success {
+      display: flex;
+      align-items: center;
+      padding: 0.625rem 0.75rem;
+      background: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--foreground);
+      font-size: 0.8125rem;
+      line-height: 1.4;
+      margin-top: 0.875rem;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, max-height 0.25s ease, margin-top 0.2s ease;
+    }
+    .settings-success.visible {
+      opacity: 1;
+      max-height: 4rem;
+      pointer-events: auto;
+    }
+
+    /* ─── Prototype Annotation ──────────────────────────────────────── */
+    .proto-badge {
+      display: inline-block;
+      font-size: 0.625rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--foreground);
+      color: var(--primary-fg);
+      border-radius: var(--radius-sm);
+      padding: 0.125rem 0.375rem;
+      margin-left: 0.5rem;
+      vertical-align: middle;
+    }
+    .proto-note {
+      font-size: 0.75rem;
       color: var(--muted-fg);
       background: var(--muted);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.25rem 0.625rem;
-      margin-bottom: 0.875rem;
-    }
-
-    /* ── Demo controls ── */
-    .demo-controls {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 0.75rem 1.25rem;
-      background: #fffbe6;
-      border: 1px solid #fde68a;
       border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
       margin-bottom: 1.5rem;
-      font-size: 0.8125rem;
-      color: #92400e;
+      line-height: 1.5;
     }
-    .demo-controls label { font-weight: 500; }
-    .demo-toggle {
-      display: inline-flex;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      overflow: hidden;
-    }
-    .demo-toggle button {
-      padding: 0.25rem 0.75rem;
-      font-size: 0.8125rem;
-      font-weight: 500;
-      border: none;
-      background: var(--card);
-      color: var(--muted-fg);
-      cursor: pointer;
-      transition: background 0.1s, color 0.1s;
-    }
-    .demo-toggle button.active {
-      background: var(--foreground);
-      color: var(--primary-fg);
-    }
+    .proto-note strong { color: var(--foreground); }
 
-    /* ── Animations ── */
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to   { opacity: 1; transform: translateY(0); }
+    /* ─── Responsive ────────────────────────────────────────────────── */
+    @media (max-width: 480px) {
+      .settings-section,
+      .settings-delete-section {
+        padding: 1.5rem 1.25rem;
+      }
+      .weights-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -359,288 +359,197 @@
 <!-- Navbar -->
 <nav class="navbar">
   <span class="navbar-logo">TaskFlow</span>
-  <span class="navbar-user">alex@example.com</span>
 </nav>
 
-<!-- Page -->
-<div class="project-detail-page">
-  <div class="project-detail-content">
+<!-- Settings Page -->
+<div class="settings-page">
+  <div class="settings-content">
 
-    <!-- Project header -->
-    <header class="detail-header">
-      <h1 class="detail-title">Mobile App Redesign</h1>
-      <a href="#" class="settings-link">Settings</a>
+    <!-- Prototype annotation -->
+    <div class="proto-note">
+      <strong>Phase 10 Prototype</strong> — Weight Configuration. The section marked
+      <span class="proto-badge">New</span> is the only addition to
+      <code>ProjectSettingsPage.tsx</code>. Everything else is existing structure.
+      Try editing the weight inputs to see real-time sum validation and button state.
+    </div>
+
+    <!-- Header -->
+    <header class="settings-header">
+      <h1 class="settings-title">Project Settings</h1>
+      <button class="settings-back-link" type="button">&larr; Back to projects</button>
     </header>
 
-    <!-- Demo controls (not in production) -->
-    <div class="demo-controls">
-      <label>Prototype mode — role:</label>
-      <div class="demo-toggle">
-        <button class="active" id="btn-owner" onclick="setRole('owner')">Owner</button>
-        <button id="btn-member" onclick="setRole('member')">Member</button>
+    <!-- Existing: Invite code -->
+    <section class="settings-section">
+      <h2 class="settings-section-title">Invite code</h2>
+      <p class="settings-section-desc">
+        Share this code with teammates to invite them to <strong>Alpha Squad</strong>.
+      </p>
+      <div class="settings-invite-row">
+        <code class="settings-invite-code">TASKFLOW-A1B2C3</code>
+        <button type="button" class="settings-copy-btn">Copy</button>
       </div>
-      <span style="margin-left:0.5rem;color:var(--muted-fg)">Owner can drag cards · Member sees read-only board</span>
-    </div>
-
-    <!-- Tabs -->
-    <div class="tabs-bar" role="tablist">
-      <button type="button" role="tab" class="tab-btn" onclick="switchTab('list',this)">List</button>
-      <button type="button" role="tab" class="tab-btn active" onclick="switchTab('board',this)" aria-selected="true">Board</button>
-    </div>
-
-    <!-- Board tab -->
-    <section id="tab-board" class="kanban-board">
-
-      <!-- Read-only indicator for members -->
-      <div id="read-only-banner" class="read-only-banner" style="display:none">
-        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        Read-only — only owners can move tasks
-      </div>
-
-      <div class="kanban-board__columns">
-
-        <!-- Column: To Do -->
-        <div class="kanban-column" id="col-todo">
-          <div class="kanban-column__header">
-            <span class="kanban-column__label">To Do</span>
-            <span class="kanban-column__count" id="count-todo">3</span>
-          </div>
-          <div class="kanban-column__cards" id="cards-todo">
-
-            <div class="kanban-card" tabindex="0" role="button" aria-label="Open task: Redesign onboarding flow" draggable="true"
-                 ondragstart="dragStart(event,'task-1','todo')" ondragend="dragEnd(event)">
-              <p class="kanban-card__title">Redesign onboarding flow</p>
-              <div class="kanban-card__meta">
-                <span class="kanban-card__assignee">Sarah Chen</span>
-                <span class="kanban-card__deadline kanban-card__deadline--past">Apr 20, 2026</span>
-              </div>
-              <div class="kanban-card__footer">
-                <span class="kanban-card__criticality criticality-max">Max</span>
-                <span class="kanban-card__score">9.75</span>
-              </div>
-            </div>
-
-            <div class="kanban-card" tabindex="0" role="button" aria-label="Open task: Write unit tests for auth module" draggable="true"
-                 ondragstart="dragStart(event,'task-2','todo')" ondragend="dragEnd(event)">
-              <p class="kanban-card__title">Write unit tests for auth module</p>
-              <div class="kanban-card__meta">
-                <span class="kanban-card__assignee">Unassigned</span>
-                <span class="kanban-card__deadline">May 15, 2026</span>
-              </div>
-              <div class="kanban-card__footer">
-                <span class="kanban-card__criticality criticality-medium">Medium</span>
-                <span class="kanban-card__score">4.20</span>
-              </div>
-            </div>
-
-            <div class="kanban-card" tabindex="0" role="button" aria-label="Open task: Update API documentation" draggable="true"
-                 ondragstart="dragStart(event,'task-3','todo')" ondragend="dragEnd(event)">
-              <p class="kanban-card__title">Update API documentation</p>
-              <div class="kanban-card__meta">
-                <span class="kanban-card__assignee">Marcus Lee</span>
-                <span class="kanban-card__deadline">Jun 1, 2026</span>
-              </div>
-              <div class="kanban-card__footer">
-                <span class="kanban-card__criticality criticality-low">Low</span>
-                <span class="kanban-card__score">1.50</span>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-        <!-- Column: In Progress -->
-        <div class="kanban-column" id="col-in_progress">
-          <div class="kanban-column__header">
-            <span class="kanban-column__label">In Progress</span>
-            <span class="kanban-column__count" id="count-in_progress">2</span>
-          </div>
-          <div class="kanban-column__cards" id="cards-in_progress">
-
-            <div class="kanban-card" tabindex="0" role="button" aria-label="Open task: Implement dark mode toggle" draggable="true"
-                 ondragstart="dragStart(event,'task-4','in_progress')" ondragend="dragEnd(event)">
-              <p class="kanban-card__title">Implement dark mode toggle</p>
-              <div class="kanban-card__meta">
-                <span class="kanban-card__assignee">Sarah Chen</span>
-                <span class="kanban-card__deadline">Apr 30, 2026</span>
-              </div>
-              <div class="kanban-card__footer">
-                <span class="kanban-card__criticality criticality-high">High</span>
-                <span class="kanban-card__score">7.80</span>
-              </div>
-            </div>
-
-            <div class="kanban-card" tabindex="0" role="button" aria-label="Open task: Set up CI/CD pipeline" draggable="true"
-                 ondragstart="dragStart(event,'task-5','in_progress')" ondragend="dragEnd(event)">
-              <p class="kanban-card__title">Set up CI/CD pipeline</p>
-              <div class="kanban-card__meta">
-                <span class="kanban-card__assignee">Marcus Lee</span>
-                <span class="kanban-card__deadline">May 5, 2026</span>
-              </div>
-              <div class="kanban-card__footer">
-                <span class="kanban-card__criticality criticality-extra-high">Extra High</span>
-                <span class="kanban-card__score">8.40</span>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-        <!-- Column: Done -->
-        <div class="kanban-column" id="col-done">
-          <div class="kanban-column__header">
-            <span class="kanban-column__label">Done</span>
-            <span class="kanban-column__count" id="count-done">2</span>
-          </div>
-          <div class="kanban-column__cards" id="cards-done">
-
-            <div class="kanban-card" tabindex="0" role="button" aria-label="Open task: Initialize project repository" draggable="true"
-                 ondragstart="dragStart(event,'task-6','done')" ondragend="dragEnd(event)">
-              <p class="kanban-card__title">Initialize project repository</p>
-              <div class="kanban-card__meta">
-                <span class="kanban-card__assignee">Marcus Lee</span>
-                <span class="kanban-card__deadline">Apr 10, 2026</span>
-              </div>
-              <div class="kanban-card__footer">
-                <span class="kanban-card__criticality criticality-high">High</span>
-                <span class="kanban-card__score">6.00</span>
-              </div>
-            </div>
-
-            <div class="kanban-card" tabindex="0" role="button" aria-label="Open task: Design system tokens" draggable="true"
-                 ondragstart="dragStart(event,'task-7','done')" ondragend="dragEnd(event)">
-              <p class="kanban-card__title">Design system tokens</p>
-              <div class="kanban-card__meta">
-                <span class="kanban-card__assignee">Sarah Chen</span>
-                <span class="kanban-card__deadline">Apr 15, 2026</span>
-              </div>
-              <div class="kanban-card__footer">
-                <span class="kanban-card__criticality criticality-medium">Medium</span>
-                <span class="kanban-card__score">5.10</span>
-              </div>
-            </div>
-
-            <p class="kanban-column__empty" id="done-empty" style="display:none">No tasks</p>
-
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Drag error (hidden by default) -->
-      <div class="server-error" id="drag-error" role="alert">
-        <span>Failed to update task status. Please try again.</span>
-      </div>
-
     </section>
 
-    <!-- List tab placeholder -->
-    <section id="tab-list" style="display:none">
-      <p style="color:var(--muted-fg);font-size:0.8125rem;padding:2rem 0">← Switch to Board tab to see Phase 9 prototype</p>
+    <!-- NEW: Priority Weights -->
+    <section class="settings-section" id="weights-section">
+      <h2 class="settings-section-title">
+        Priority weights
+        <span class="proto-badge">New</span>
+      </h2>
+      <p class="settings-section-desc">
+        Weights control how urgency (W1), criticality (W2), and dependencies (W3)
+        contribute to each task's priority score. They must sum to exactly 1.0.
+      </p>
+
+      <form id="weights-form" novalidate>
+        <div class="weights-grid">
+
+          <!-- W1 Urgency -->
+          <div class="weights-field">
+            <label class="form-label" for="weight-urgency">W1 — Urgency</label>
+            <input
+              id="weight-urgency"
+              type="number"
+              step="0.01"
+              min="0"
+              max="1"
+              class="form-input"
+              value="0.5"
+            />
+          </div>
+
+          <!-- W2 Criticality -->
+          <div class="weights-field">
+            <label class="form-label" for="weight-criticality">W2 — Criticality</label>
+            <input
+              id="weight-criticality"
+              type="number"
+              step="0.01"
+              min="0"
+              max="1"
+              class="form-input"
+              value="0.3"
+            />
+          </div>
+
+          <!-- W3 Dependencies -->
+          <div class="weights-field">
+            <label class="form-label" for="weight-dependencies">W3 — Dependencies</label>
+            <input
+              id="weight-dependencies"
+              type="number"
+              step="0.01"
+              min="0"
+              max="1"
+              class="form-input"
+              value="0.2"
+            />
+          </div>
+
+        </div>
+
+        <!-- Live sum display -->
+        <p id="sum-display" class="weights-sum-display" style="color: var(--muted-fg)">
+          Sum: 1.000
+        </p>
+
+        <!-- Server error (hidden by default) -->
+        <div id="weights-server-error" class="server-error-inline" role="alert">
+          <span id="weights-server-error-text"></span>
+        </div>
+
+        <!-- Success banner (hidden by default) -->
+        <div id="weights-success" class="settings-success" role="status">
+          Weights updated. Priority scores recalculated.
+        </div>
+
+        <div class="form-footer">
+          <button id="save-weights-btn" type="submit" class="btn btn--primary">
+            Save Weights
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Existing: Danger zone -->
+    <section class="settings-delete-section">
+      <h2 class="settings-section-title">Danger zone</h2>
+      <p class="settings-section-desc">
+        Permanently delete this project and all its tasks. This action cannot be undone.
+      </p>
+      <button type="button" class="settings-delete-btn">Delete project</button>
     </section>
 
   </div>
 </div>
 
 <script>
-  /* ── Role state ── */
-  let currentRole = 'owner';
-  let draggingTaskId = null;
-  let draggingFromCol = null;
+  const urgencyInput      = document.getElementById('weight-urgency');
+  const criticalityInput  = document.getElementById('weight-criticality');
+  const dependenciesInput = document.getElementById('weight-dependencies');
+  const sumDisplay        = document.getElementById('sum-display');
+  const saveBtn           = document.getElementById('save-weights-btn');
+  const serverError       = document.getElementById('weights-server-error');
+  const serverErrorText   = document.getElementById('weights-server-error-text');
+  const successBanner     = document.getElementById('weights-success');
 
-  function setRole(role) {
-    currentRole = role;
-    document.getElementById('btn-owner').classList.toggle('active', role === 'owner');
-    document.getElementById('btn-member').classList.toggle('active', role === 'member');
-    document.getElementById('read-only-banner').style.display = role === 'member' ? 'inline-flex' : 'none';
-    // Make cards non-draggable for members
-    document.querySelectorAll('.kanban-card').forEach(card => {
-      card.draggable = role === 'owner';
-      card.style.cursor = role === 'owner' ? 'grab' : 'pointer';
-    });
+  function getValues() {
+    return {
+      urgency:      parseFloat(urgencyInput.value)      || 0,
+      criticality:  parseFloat(criticalityInput.value)  || 0,
+      dependencies: parseFloat(dependenciesInput.value) || 0,
+    };
   }
 
-  /* ── Tab switching ── */
-  function switchTab(tab, btn) {
-    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.removeAttribute('aria-selected'); });
-    btn.classList.add('active');
-    btn.setAttribute('aria-selected', 'true');
-    document.getElementById('tab-board').style.display = tab === 'board' ? '' : 'none';
-    document.getElementById('tab-list').style.display  = tab === 'list'  ? '' : 'none';
-  }
+  function updateSumDisplay() {
+    const { urgency, criticality, dependencies } = getValues();
+    const sum = urgency + criticality + dependencies;
+    const valid = Math.abs(sum - 1.0) <= 0.001;
 
-  /* ── Drag and drop (native HTML5 for prototype) ── */
-  function dragStart(event, taskId, fromCol) {
-    if (currentRole !== 'owner') { event.preventDefault(); return; }
-    draggingTaskId = taskId;
-    draggingFromCol = fromCol;
-    event.currentTarget.classList.add('kanban-card--dragging');
-    event.dataTransfer.effectAllowed = 'move';
-  }
+    sumDisplay.textContent = valid
+      ? `Sum: ${sum.toFixed(3)}`
+      : `Sum: ${sum.toFixed(3)} — must equal 1.0`;
+    sumDisplay.style.color = valid ? 'var(--muted-fg)' : 'var(--destructive)';
 
-  function dragEnd(event) {
-    event.currentTarget.classList.remove('kanban-card--dragging');
-    document.querySelectorAll('.kanban-column').forEach(col => col.classList.remove('kanban-column--over'));
-  }
+    saveBtn.disabled = !valid;
 
-  /* Setup drop zones */
-  document.querySelectorAll('.kanban-column').forEach(col => {
-    col.addEventListener('dragover', e => {
-      if (currentRole !== 'owner') return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-      document.querySelectorAll('.kanban-column').forEach(c => c.classList.remove('kanban-column--over'));
-      col.classList.add('kanban-column--over');
-    });
-
-    col.addEventListener('dragleave', e => {
-      if (!col.contains(e.relatedTarget)) {
-        col.classList.remove('kanban-column--over');
+    [urgencyInput, criticalityInput, dependenciesInput].forEach(input => {
+      const val = parseFloat(input.value);
+      if (isNaN(val) || val < 0 || val > 1) {
+        input.classList.add('form-input--error');
+      } else {
+        input.classList.remove('form-input--error');
       }
     });
-
-    col.addEventListener('drop', e => {
-      e.preventDefault();
-      col.classList.remove('kanban-column--over');
-      if (!draggingTaskId || currentRole !== 'owner') return;
-
-      const colId = col.id.replace('col-', '');
-      if (colId === draggingFromCol) return;
-
-      // Move card DOM node
-      const cardEl = document.querySelector(`[aria-label]`);
-      const card = document.querySelector(`.kanban-card[ondragstart*="${draggingTaskId}"]`);
-      if (card) {
-        const targetCards = document.getElementById('cards-' + colId);
-        targetCards.appendChild(card);
-        // Update draggable metadata
-        card.setAttribute('ondragstart', `dragStart(event,'${draggingTaskId}','${colId}')`);
-        // Update counts
-        updateCounts();
-        // Show success feedback briefly
-        col.style.outline = '2px solid var(--foreground)';
-        setTimeout(() => col.style.outline = '', 500);
-      }
-
-      draggingTaskId = null;
-      draggingFromCol = null;
-    });
-  });
-
-  function updateCounts() {
-    ['todo','in_progress','done'].forEach(status => {
-      const count = document.getElementById('cards-' + status).querySelectorAll('.kanban-card').length;
-      document.getElementById('count-' + status).textContent = count;
-    });
   }
 
-  /* ── Error demo button ── */
-  document.addEventListener('keydown', e => {
-    if (e.key === 'e' && !e.metaKey && !e.ctrlKey) {
-      const err = document.getElementById('drag-error');
-      err.classList.toggle('visible');
-    }
+  [urgencyInput, criticalityInput, dependenciesInput].forEach(input => {
+    input.addEventListener('input', updateSumDisplay);
   });
+
+  document.getElementById('weights-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const { urgency, criticality, dependencies } = getValues();
+    const sum = urgency + criticality + dependencies;
+    if (Math.abs(sum - 1.0) > 0.001) return;
+
+    saveBtn.textContent = 'Saving...';
+    saveBtn.disabled = true;
+    serverError.classList.remove('visible');
+    successBanner.classList.remove('visible');
+
+    // Simulate API call
+    setTimeout(() => {
+      saveBtn.textContent = 'Save Weights';
+      saveBtn.disabled = false;
+      successBanner.classList.add('visible');
+      setTimeout(() => successBanner.classList.remove('visible'), 3000);
+    }, 800);
+  });
+
+  // Init
+  updateSumDisplay();
 </script>
 </body>
 </html>

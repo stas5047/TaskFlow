@@ -17,3 +17,8 @@ Any lighter gate in plan must be marked as conflict and resolved before Step 1.
 **Phase:** implementation (found by Codex)
 **What happened:** quality-gate commands in `.context/plan.md` used bash chaining (`&&`). In this workspace shell (PowerShell), `&&` parsing failed and blocked gate execution until command was rewritten with explicit `$LASTEXITCODE` checks.
 **How to avoid:** In planning phase, match command syntax to declared environment (`powershell`) or provide shell-agnostic alternatives for quality gates.
+
+### [2026-04-22] Class-level @Validate instruction incompatible with installed class-validator API
+**Phase:** implementation (found by Codex)
+**What happened:** plan/design required `@Validate(WeightsSumConstraint)` on DTO class. In current backend dependency version, `@Validate` resolved as property/method decorator and failed TypeScript compile when used at class level (`TS1238`).
+**How to avoid:** In planning phase, verify decorator usage against actual project dependency versions; for cross-field validation prefer tested pattern (constraint on one field using `ValidationArguments.object`, or custom class decorator helper).

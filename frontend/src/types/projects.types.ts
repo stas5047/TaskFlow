@@ -43,6 +43,11 @@ export interface CreateProjectInput {
 export interface UpdateProjectInput {
   title?: string;
   description?: string;
+  weights?: {
+    urgency: number;
+    criticality: number;
+    dependencies: number;
+  };
 }
 
 export interface JoinProjectInput {

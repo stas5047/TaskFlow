@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
+import { PriorityService } from '../priority/priority.service';
 import { Task } from '../tasks/entities/task.entity';
 import { TaskStatus } from '../tasks/enums/task-status.enum';
 import { CreateProjectDto } from './dto/create-project.dto';
@@ -35,6 +36,7 @@ export class ProjectsService {
     @InjectRepository(Task)
     private readonly taskRepository: Repository<Task>,
     private readonly dataSource: DataSource,
+    private readonly priorityService: PriorityService,
   ) {}
 
   async create(
@@ -140,7 +142,18 @@ export class ProjectsService {
       project.description = dto.description ?? null;
     }
 
+    if (dto.weights !== undefined) {
+      project.weightUrgency = dto.weights.urgency;
+      project.weightCriticality = dto.weights.criticality;
+      project.weightDependencies = dto.weights.dependencies;
+    }
+
     const updatedProject = await this.projectRepository.save(project);
+
+    if (dto.weights !== undefined) {
+      await this.priorityService.recalculateForProject(projectId);
+    }
+
     const taskProgress = await this.getTaskProgress(projectId);
 
     return {
