@@ -1,1311 +1,646 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>TaskFlow — Phase 8 Prototype</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
-<style>
-/* ─── Design Tokens (from design-rules.md + index.css) ─── */
-:root {
-  --background:           #fff;
-  --foreground:           #0a0a0a;
-  --card:                 #fff;
-  --muted:                #f5f5f5;
-  --muted-fg:             #8a8a8a;
-  --border:               #e5e5e5;
-  --input:                #e8e8e8;
-  --primary:              #0a0a0a;
-  --primary-fg:           #fafafa;
-  --destructive:          #dc2626;
-  --destructive-bg:       #fff1f1;
-  --destructive-border:   #fecaca;
-  --font-sans:            'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-serif:           'Instrument Serif', Georgia, 'Times New Roman', serif;
-  --shadow-card:          0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-card-hover:    0 4px 16px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
-  --radius:               0.625rem;
-  --radius-sm:            calc(var(--radius) * 0.6);
-  --radius-md:            calc(var(--radius) * 0.8);
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Phase 9: Kanban Board Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Design Tokens (from index.css :root) ── */
+    :root {
+      --background: #fff;
+      --foreground: #0a0a0a;
+      --card: #fff;
+      --muted: #f5f5f5;
+      --muted-fg: #8a8a8a;
+      --border: #e5e5e5;
+      --input: #e8e8e8;
+      --primary: #0a0a0a;
+      --primary-fg: #fafafa;
+      --destructive: #dc2626;
+      --destructive-bg: #fff1f1;
+      --destructive-border: #fecaca;
+      --font-sans: 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --shadow-card: 0 1px 3px rgb(0 0 0 / 7%), 0 1px 2px rgb(0 0 0 / 4%);
+      --shadow-card-hover: 0 4px 16px rgb(0 0 0 / 8%), 0 1px 3px rgb(0 0 0 / 5%);
+      --radius: 0.625rem;
+      --radius-sm: calc(var(--radius) * 0.6);
+      --radius-md: calc(var(--radius) * 0.8);
 
-  /* Criticality tokens (from design.md) */
-  --criticality-low-bg:        #f5f5f5;
-  --criticality-low-fg:        #8a8a8a;
-  --criticality-medium-bg:     oklch(0.88 0.08 230);
-  --criticality-medium-fg:     oklch(0.28 0.12 230);
-  --criticality-high-bg:       oklch(0.92 0.10 55);
-  --criticality-high-fg:       oklch(0.35 0.14 55);
-  --criticality-extra-high-bg: oklch(0.93 0.12 25);
-  --criticality-extra-high-fg: oklch(0.40 0.18 25);
-  --criticality-max-bg:        oklch(0.90 0.10 300);
-  --criticality-max-fg:        oklch(0.35 0.14 300);
-}
+      /* Criticality tokens */
+      --criticality-low-bg: var(--muted);
+      --criticality-low-fg: var(--muted-fg);
+      --criticality-medium-bg: #dbeafe;
+      --criticality-medium-fg: #1e40af;
+      --criticality-high-bg: #fef9c3;
+      --criticality-high-fg: #854d0e;
+      --criticality-extra-high-bg: #ffe4cc;
+      --criticality-extra-high-fg: #9a3412;
+      --criticality-max-bg: #f3e8ff;
+      --criticality-max-fg: #6b21a8;
+    }
 
-/* ─── Reset & Base ─── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { font-family: var(--font-sans); font-size: 16px; }
-body {
-  background: var(--background);
-  color: var(--foreground);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  min-height: 100vh;
-}
-button { cursor: pointer; font-family: inherit; }
-input, select, textarea { font-family: inherit; }
-a { color: inherit; text-decoration: none; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* ─── Animations ─── */
-@keyframes fadeSlideIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-@keyframes modalIn {
-  from { opacity: 0; transform: translateY(12px) scale(0.98); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes overlayIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
+    body {
+      font-family: var(--font-sans);
+      background: var(--background);
+      color: var(--foreground);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
 
-/* ─── Criticality badges ─── */
-.criticality-low        { background: var(--criticality-low-bg);        color: var(--criticality-low-fg); }
-.criticality-medium     { background: var(--criticality-medium-bg);     color: var(--criticality-medium-fg); }
-.criticality-high       { background: var(--criticality-high-bg);       color: var(--criticality-high-fg); }
-.criticality-extra-high { background: var(--criticality-extra-high-bg); color: var(--criticality-extra-high-fg); }
-.criticality-max        { background: var(--criticality-max-bg);        color: var(--criticality-max-fg); }
+    /* ── Navbar ── */
+    .navbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      height: 3rem;
+      z-index: 10;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 1.75rem;
+      justify-content: space-between;
+    }
+    .navbar-logo {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.25rem;
+      letter-spacing: -0.03em;
+      color: var(--foreground);
+    }
+    .navbar-user {
+      font-size: 0.8125rem;
+      color: var(--muted-fg);
+    }
 
-.criticality-badge {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 500;
-  padding: 0.1875rem 0.5rem;
-  border-radius: var(--radius-sm);
-  white-space: nowrap;
-}
+    /* ── Page layout ── */
+    .project-detail-page {
+      min-height: 100vh;
+      padding-top: 3rem;
+      background: var(--background);
+    }
+    .project-detail-content {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 2rem 1.75rem;
+      animation: fadeSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .detail-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+    }
+    .detail-title {
+      font-size: 1.1875rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+    .settings-link {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--muted-fg);
+      text-decoration: underline;
+      text-decoration-color: var(--border);
+      text-underline-offset: 2px;
+    }
 
-/* ─── Status badges ─── */
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3125rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--muted-fg);
-  white-space: nowrap;
-}
-.status-badge::before {
-  content: '';
-  display: block;
-  width: 0.375rem;
-  height: 0.375rem;
-  border-radius: 50%;
-  background: currentColor;
-  flex-shrink: 0;
-}
-.status-badge--todo        { color: var(--muted-fg); }
-.status-badge--in-progress { color: oklch(0.55 0.14 230); }
-.status-badge--done        { color: oklch(0.50 0.14 145); }
+    /* ── Tabs ── */
+    .tabs-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.375rem;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 0 0.125rem 0.625rem;
+      margin-right: 1.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted-fg);
+      cursor: pointer;
+      margin-bottom: -1px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--foreground); }
+    .tab-btn.active {
+      color: var(--foreground);
+      border-bottom-color: var(--foreground);
+    }
 
-/* ─── Navbar ─── */
-.navbar {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  height: 3rem;
-  z-index: 10;
-  background: var(--card);
-  border-bottom: 1px solid var(--border);
-}
-.navbar-inner {
-  height: 100%;
-  padding: 0 1.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: 100%;
-}
-.navbar-logo {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 1.25rem;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  color: var(--foreground);
-  user-select: none;
-}
-.navbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-}
-.navbar-user {
-  font-size: 0.8125rem;
-  color: var(--muted-fg);
-}
-.navbar-logout-btn {
-  border: 0;
-  background: none;
-  padding: 0;
-  color: var(--foreground);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-color: #d4d4d4;
-  text-underline-offset: 2px;
-  transition: text-decoration-color 0.15s ease;
-}
-.navbar-logout-btn:hover { text-decoration-color: var(--foreground); }
+    /* ── Kanban Board ── */
+    .kanban-board {
+      padding-top: 0.25rem;
+    }
+    .kanban-board__columns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
 
-/* ─── Buttons ─── */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  height: 2.375rem;
-  padding: 0 1rem;
-  border: none;
-  border-radius: var(--radius-md);
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  transition: opacity 0.15s ease, transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
-}
-.btn--primary   { background: var(--primary); color: var(--primary-fg); }
-.btn--primary:hover   { opacity: 0.86; }
-.btn--primary:active  { opacity: 0.74; transform: scale(0.99); }
-.btn--secondary { background: var(--card); color: var(--foreground); border: 1px solid var(--border); }
-.btn--secondary:hover { background: var(--muted); }
-.btn--destructive { background: var(--destructive); color: var(--primary-fg); border: none; }
-.btn--destructive:hover { opacity: 0.86; }
-.btn--ghost {
-  background: none; border: none;
-  color: var(--muted-fg);
-  height: 2rem; width: 2rem;
-  padding: 0;
-  border-radius: var(--radius-sm);
-  display: inline-flex; align-items: center; justify-content: center;
-  transition: background 0.12s ease, color 0.12s ease;
-}
-.btn--ghost:hover { background: var(--muted); color: var(--foreground); }
-.btn--ghost.destructive:hover { background: var(--destructive-bg); color: var(--destructive); }
-.btn--sm { height: 2rem; padding: 0 0.75rem; font-size: 0.8125rem; }
-.btn:disabled { opacity: 0.45; pointer-events: none; }
+    /* ── Kanban Column ── */
+    .kanban-column {
+      background: var(--muted);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+      min-height: 12rem;
+      transition: background 0.15s ease;
+    }
+    .kanban-column--over {
+      background: var(--input);
+    }
+    .kanban-column__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+    .kanban-column__label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--foreground);
+    }
+    .kanban-column__count {
+      font-size: 0.625rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted-fg);
+      background: var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.125rem 0.375rem;
+    }
+    .kanban-column__cards {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .kanban-column__empty {
+      font-size: 0.8125rem;
+      color: var(--muted-fg);
+      text-align: center;
+      padding: 1rem 0;
+    }
 
-/* ─── Project Detail Page ─── */
-.project-detail-page {
-  min-height: 100vh;
-  padding-top: 3rem;
-  background: var(--background);
-}
-.project-detail-content {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 2rem 1.75rem;
-  animation: fadeSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
+    /* ── Kanban Card ── */
+    .kanban-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: 0.75rem;
+      cursor: pointer;
+      transition: box-shadow 0.15s ease;
+      outline: none;
+    }
+    .kanban-card:hover {
+      box-shadow: var(--shadow-card-hover);
+    }
+    .kanban-card:focus-visible {
+      border-color: var(--foreground);
+      box-shadow: 0 0 0 3px rgb(10 10 10 / 6%);
+    }
+    .kanban-card--dragging {
+      opacity: 0.5;
+    }
+    .kanban-card--drag-preview {
+      cursor: grabbing;
+      box-shadow: var(--shadow-card-hover);
+      transform: rotate(1.5deg) scale(1.02);
+      border-color: var(--foreground);
+    }
+    .kanban-card__title {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--foreground);
+      margin: 0 0 0.375rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kanban-card__meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.375rem;
+    }
+    .kanban-card__assignee {
+      font-size: 0.8125rem;
+      color: var(--muted-fg);
+    }
+    .kanban-card__deadline {
+      font-size: 0.8125rem;
+      color: var(--muted-fg);
+    }
+    .kanban-card__deadline--past {
+      color: var(--destructive);
+      font-weight: 500;
+    }
+    .kanban-card__footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.375rem;
+    }
+    .kanban-card__criticality {
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.125rem 0.375rem;
+      border-radius: var(--radius-sm);
+    }
+    .kanban-card__score {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--foreground);
+      font-variant-numeric: tabular-nums;
+    }
 
-/* ─── Page Header ─── */
-.detail-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 1.5rem;
-  gap: 1rem;
-}
-.detail-title {
-  font-size: 1.1875rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-}
-.settings-link {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--muted-fg);
-  text-decoration: underline;
-  text-decoration-color: var(--border);
-  text-underline-offset: 2px;
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.settings-link:hover { color: var(--foreground); text-decoration-color: var(--foreground); }
+    /* ── Criticality badge classes ── */
+    .criticality-low    { background: var(--criticality-low-bg);    color: var(--criticality-low-fg); }
+    .criticality-medium { background: var(--criticality-medium-bg); color: var(--criticality-medium-fg); }
+    .criticality-high   { background: var(--criticality-high-bg);   color: var(--criticality-high-fg); }
+    .criticality-extra-high { background: var(--criticality-extra-high-bg); color: var(--criticality-extra-high-fg); }
+    .criticality-max    { background: var(--criticality-max-bg);    color: var(--criticality-max-fg); }
 
-/* ─── Tabs ─── */
-.tabs-bar {
-  display: flex;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 1.375rem;
-  gap: 0;
-}
-.tab-btn {
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  padding: 0 0.125rem 0.625rem;
-  margin-right: 1.5rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--muted-fg);
-  transition: color 0.15s ease, border-color 0.15s ease;
-  margin-bottom: -1px;
-}
-.tab-btn:hover { color: var(--foreground); }
-.tab-btn[aria-selected="true"] {
-  color: var(--foreground);
-  border-bottom-color: var(--foreground);
-}
+    /* ── Server error (reused) ── */
+    .server-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      padding: 0.75rem 0.875rem;
+      background: var(--destructive-bg);
+      border: 1px solid var(--destructive-border);
+      border-radius: var(--radius-md);
+      color: var(--destructive);
+      font-size: 0.8125rem;
+      line-height: 1.4;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, max-height 0.25s ease, margin-top 0.2s ease;
+    }
+    .server-error.visible {
+      opacity: 1;
+      max-height: 6rem;
+      margin-top: 0.875rem;
+      pointer-events: auto;
+    }
 
-/* ─── Controls Row ─── */
-.controls-row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  flex-wrap: wrap;
-}
-.controls-left {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  flex: 1;
-  flex-wrap: wrap;
-}
-.controls-right {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-}
+    /* ── Member read-only banner ── */
+    .read-only-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--muted-fg);
+      background: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.25rem 0.625rem;
+      margin-bottom: 0.875rem;
+    }
 
-/* Filter/Sort select */
-.filter-select-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-.filter-select {
-  height: 2.125rem;
-  padding: 0 2rem 0 0.75rem;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--foreground);
-  appearance: none;
-  -webkit-appearance: none;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-.filter-select:hover { background: var(--muted); }
-.filter-select:focus { outline: none; border-color: var(--foreground); box-shadow: 0 0 0 3px rgba(10,10,10,0.06); }
-.filter-select-chevron {
-  position: absolute; right: 0.625rem; pointer-events: none;
-  color: var(--muted-fg);
-}
-.filter-label {
-  font-size: 0.8125rem;
-  color: var(--muted-fg);
-  font-weight: 400;
-}
+    /* ── Demo controls ── */
+    .demo-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1.25rem;
+      background: #fffbe6;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      margin-bottom: 1.5rem;
+      font-size: 0.8125rem;
+      color: #92400e;
+    }
+    .demo-controls label { font-weight: 500; }
+    .demo-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .demo-toggle button {
+      padding: 0.25rem 0.75rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      border: none;
+      background: var(--card);
+      color: var(--muted-fg);
+      cursor: pointer;
+      transition: background 0.1s, color 0.1s;
+    }
+    .demo-toggle button.active {
+      background: var(--foreground);
+      color: var(--primary-fg);
+    }
 
-/* ─── Table ─── */
-.task-table-wrap {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
-}
-.task-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-.task-table thead tr {
-  border-bottom: 1px solid var(--border);
-}
-.task-table th {
-  padding: 0.75rem 1rem;
-  text-align: left;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--muted-fg);
-  white-space: nowrap;
-}
-.task-table th:last-child { text-align: right; }
-.task-table td {
-  padding: 0.875rem 1rem;
-  border-bottom: 1px solid var(--border);
-  vertical-align: middle;
-}
-.task-table tr:last-child td { border-bottom: none; }
-.task-table tbody tr {
-  transition: background 0.1s ease;
-}
-.task-table tbody tr:hover { background: var(--muted); }
-
-.task-title-cell {
-  font-weight: 500;
-  color: var(--foreground);
-  max-width: 16rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.task-assignee-cell { color: var(--muted-fg); font-size: 0.8125rem; }
-.task-deadline-cell { font-size: 0.8125rem; color: var(--muted-fg); white-space: nowrap; }
-.task-deadline-cell.past-due { color: var(--destructive); font-weight: 500; }
-.task-score-cell {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--foreground);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
-}
-.task-actions-cell {
-  text-align: right;
-  white-space: nowrap;
-}
-.task-actions-cell .btn--ghost + .btn--ghost { margin-left: 0.125rem; }
-
-/* Priority score bar (subtle) */
-.score-display {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.score-bar {
-  width: 3rem;
-  height: 0.25rem;
-  background: var(--border);
-  border-radius: 99px;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-.score-fill {
-  height: 100%;
-  background: var(--foreground);
-  border-radius: 99px;
-  transition: width 0.3s ease;
-}
-
-/* Empty state */
-.table-empty {
-  padding: 3rem 1rem;
-  text-align: center;
-  color: var(--muted-fg);
-  font-size: 0.8125rem;
-  animation: fadeSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* ─── Modal Overlay ─── */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: rgba(0,0,0,0.35);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  animation: overlayIn 0.15s ease both;
-}
-.modal-overlay.hidden { display: none; }
-
-/* ─── Dialog ─── */
-.dialog {
-  width: 100%;
-  max-width: 28rem;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card-hover);
-  padding: 1.75rem 1.75rem 1.5rem;
-  animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.dialog-title {
-  font-size: 1.1875rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-  margin-bottom: 0.25rem;
-}
-.dialog-desc {
-  font-size: 0.8125rem;
-  color: var(--muted-fg);
-  line-height: 1.4;
-  margin-bottom: 1.375rem;
-}
-
-/* ─── Form ─── */
-.form-item {
-  margin-bottom: 0.875rem;
-}
-.form-item:last-of-type { margin-bottom: 0; }
-.form-label {
-  display: block;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--foreground);
-  margin-bottom: 0.3125rem;
-  line-height: 1;
-}
-.form-label .optional {
-  font-weight: 400;
-  color: var(--muted-fg);
-}
-.form-input,
-.form-textarea,
-.form-date {
-  width: 100%;
-  border: 1px solid var(--input);
-  border-radius: var(--radius-md);
-  font-size: 0.875rem;
-  color: var(--foreground);
-  background: var(--background);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  outline: none;
-}
-.form-input   { height: 2.375rem; padding: 0 0.75rem; }
-.form-date    { height: 2.375rem; padding: 0 0.75rem; }
-.form-textarea {
-  display: block;
-  min-height: 4.5rem;
-  padding: 0.5rem 0.75rem;
-  resize: vertical;
-}
-.form-input::placeholder,
-.form-textarea::placeholder { color: #bdbdbd; }
-.form-input:focus,
-.form-textarea:focus,
-.form-date:focus {
-  border-color: var(--foreground);
-  box-shadow: 0 0 0 3px rgba(10,10,10,0.06);
-}
-.form-select-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.form-select {
-  width: 100%;
-  height: 2.375rem;
-  padding: 0 2.25rem 0 0.75rem;
-  border: 1px solid var(--input);
-  border-radius: var(--radius-md);
-  font-size: 0.875rem;
-  color: var(--foreground);
-  background: var(--background);
-  appearance: none;
-  -webkit-appearance: none;
-  cursor: pointer;
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-.form-select:focus {
-  border-color: var(--foreground);
-  box-shadow: 0 0 0 3px rgba(10,10,10,0.06);
-}
-.form-select-chevron {
-  position: absolute; right: 0.75rem;
-  pointer-events: none; color: var(--muted-fg);
-}
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-}
-.form-message {
-  font-size: 0.75rem;
-  line-height: 1.2;
-  font-weight: 400;
-  color: var(--destructive);
-  margin-top: 0.25rem;
-}
-
-/* Dependencies multi-select (combobox trigger) */
-.dep-trigger {
-  width: 100%;
-  height: 2.375rem;
-  padding: 0 0.75rem;
-  border: 1px solid var(--input);
-  border-radius: var(--radius-md);
-  font-size: 0.875rem;
-  color: var(--muted-fg);
-  background: var(--background);
-  text-align: left;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-.dep-trigger:focus {
-  outline: none;
-  border-color: var(--foreground);
-  box-shadow: 0 0 0 3px rgba(10,10,10,0.06);
-}
-.dep-trigger.has-value { color: var(--foreground); }
-
-/* Dependency dropdown */
-.dep-dropdown {
-  position: absolute;
-  top: calc(100% + 0.25rem);
-  left: 0; right: 0;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card-hover);
-  z-index: 20;
-  overflow: hidden;
-  max-height: 11rem;
-  overflow-y: auto;
-}
-.dep-dropdown.hidden { display: none; }
-.dep-item {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.8125rem;
-  cursor: pointer;
-  transition: background 0.1s ease;
-}
-.dep-item:hover { background: var(--muted); }
-.dep-check {
-  width: 1rem; height: 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-  transition: background 0.1s ease, border-color 0.1s ease;
-}
-.dep-item.selected .dep-check {
-  background: var(--foreground);
-  border-color: var(--foreground);
-}
-.dep-item.selected .dep-check::after {
-  content: '';
-  display: block;
-  width: 0.375rem;
-  height: 0.375rem;
-  background: var(--primary-fg);
-  border-radius: 2px;
-}
-.dep-relative { position: relative; }
-
-/* Form footer */
-.form-footer {
-  display: flex;
-  gap: 0.75rem;
-  margin-top: 1.375rem;
-  justify-content: flex-end;
-}
-.form-footer .btn { min-width: 7rem; }
-
-/* Server error inline */
-.server-error-inline {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  padding: 0.625rem 0.75rem;
-  background: var(--destructive-bg);
-  border: 1px solid var(--destructive-border);
-  border-radius: var(--radius-md);
-  color: var(--destructive);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  margin-top: 0.875rem;
-  opacity: 0;
-  max-height: 0;
-  overflow: hidden;
-  pointer-events: none;
-  transition: opacity 0.2s ease, max-height 0.25s ease, margin-top 0.2s ease;
-}
-.server-error-inline.visible {
-  opacity: 1;
-  max-height: 5rem;
-  pointer-events: auto;
-}
-
-/* ─── Delete Dialog ─── */
-.alert-dialog {
-  max-width: 24rem;
-}
-.alert-dialog .dialog-title { margin-bottom: 0.5rem; }
-.alert-dialog .dialog-desc  { color: var(--foreground); }
-.alert-dialog .dialog-desc span { color: var(--muted-fg); display: block; font-size: 0.8125rem; margin-top: 0.25rem; }
-.alert-dialog-footer {
-  display: flex;
-  gap: 0.75rem;
-  margin-top: 1.375rem;
-  justify-content: flex-end;
-}
-
-/* ─── Prototype Nav (not in production) ─── */
-.proto-nav {
-  position: fixed;
-  bottom: 1rem;
-  right: 1rem;
-  z-index: 100;
-  background: var(--foreground);
-  color: var(--primary-fg);
-  border-radius: var(--radius);
-  padding: 0.75rem 1rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  box-shadow: var(--shadow-card-hover);
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  min-width: 11rem;
-}
-.proto-nav-label {
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(250,250,250,0.45);
-  margin-bottom: 0.125rem;
-}
-.proto-btn {
-  background: none; border: none;
-  color: var(--primary-fg);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  padding: 0.25rem 0;
-  text-align: left;
-  cursor: pointer;
-  opacity: 0.7;
-  transition: opacity 0.12s ease;
-}
-.proto-btn:hover { opacity: 1; }
-.proto-btn.active { opacity: 1; text-decoration: underline; }
-
-/* ─── Section divider annotation ─── */
-.proto-annotation {
-  position: absolute;
-  top: 0.5rem; right: 0.5rem;
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--border);
-  pointer-events: none;
-  user-select: none;
-}
-</style>
+    /* ── Animations ── */
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
 </head>
 <body>
 
-<!-- ═══════════════════════════════════════════════
-     NAVBAR
-═══════════════════════════════════════════════ -->
+<!-- Navbar -->
 <nav class="navbar">
-  <div class="navbar-inner">
-    <span class="navbar-logo">TaskFlow</span>
-    <div class="navbar-actions">
-      <span class="navbar-user">alice@example.com</span>
-      <button class="navbar-logout-btn" type="button">Log out</button>
-    </div>
-  </div>
+  <span class="navbar-logo">TaskFlow</span>
+  <span class="navbar-user">alex@example.com</span>
 </nav>
 
-<!-- ═══════════════════════════════════════════════
-     PROJECT DETAIL PAGE — LIST TAB (default view)
-═══════════════════════════════════════════════ -->
-<div id="view-list" class="project-detail-page">
+<!-- Page -->
+<div class="project-detail-page">
   <div class="project-detail-content">
 
-    <!-- Page header -->
+    <!-- Project header -->
     <header class="detail-header">
-      <h1 class="detail-title">Website Redesign Q2</h1>
-      <a href="#" class="settings-link" onclick="return false">Settings</a>
+      <h1 class="detail-title">Mobile App Redesign</h1>
+      <a href="#" class="settings-link">Settings</a>
     </header>
+
+    <!-- Demo controls (not in production) -->
+    <div class="demo-controls">
+      <label>Prototype mode — role:</label>
+      <div class="demo-toggle">
+        <button class="active" id="btn-owner" onclick="setRole('owner')">Owner</button>
+        <button id="btn-member" onclick="setRole('member')">Member</button>
+      </div>
+      <span style="margin-left:0.5rem;color:var(--muted-fg)">Owner can drag cards · Member sees read-only board</span>
+    </div>
 
     <!-- Tabs -->
     <div class="tabs-bar" role="tablist">
-      <button class="tab-btn" role="tab" aria-selected="true" type="button">List</button>
-      <button class="tab-btn" role="tab" aria-selected="false" type="button" onclick="alert('Board — Phase 9')">Board</button>
+      <button type="button" role="tab" class="tab-btn" onclick="switchTab('list',this)">List</button>
+      <button type="button" role="tab" class="tab-btn active" onclick="switchTab('board',this)" aria-selected="true">Board</button>
     </div>
 
-    <!-- Controls row -->
-    <div class="controls-row">
-      <div class="controls-left">
-        <!-- Assignee filter -->
-        <span class="filter-label">Assignee</span>
-        <div class="filter-select-wrap">
-          <select class="filter-select" id="assignee-filter" onchange="applyFilters()">
-            <option value="__all__">All</option>
-            <option value="__unassigned__">Unassigned</option>
-            <option value="u1">Alice Chen</option>
-            <option value="u2">Bob Kim</option>
-            <option value="u3">Carol Wu</option>
-          </select>
-          <svg class="filter-select-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none">
-            <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+    <!-- Board tab -->
+    <section id="tab-board" class="kanban-board">
+
+      <!-- Read-only indicator for members -->
+      <div id="read-only-banner" class="read-only-banner" style="display:none">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Read-only — only owners can move tasks
+      </div>
+
+      <div class="kanban-board__columns">
+
+        <!-- Column: To Do -->
+        <div class="kanban-column" id="col-todo">
+          <div class="kanban-column__header">
+            <span class="kanban-column__label">To Do</span>
+            <span class="kanban-column__count" id="count-todo">3</span>
+          </div>
+          <div class="kanban-column__cards" id="cards-todo">
+
+            <div class="kanban-card" tabindex="0" role="button" aria-label="Open task: Redesign onboarding flow" draggable="true"
+                 ondragstart="dragStart(event,'task-1','todo')" ondragend="dragEnd(event)">
+              <p class="kanban-card__title">Redesign onboarding flow</p>
+              <div class="kanban-card__meta">
+                <span class="kanban-card__assignee">Sarah Chen</span>
+                <span class="kanban-card__deadline kanban-card__deadline--past">Apr 20, 2026</span>
+              </div>
+              <div class="kanban-card__footer">
+                <span class="kanban-card__criticality criticality-max">Max</span>
+                <span class="kanban-card__score">9.75</span>
+              </div>
+            </div>
+
+            <div class="kanban-card" tabindex="0" role="button" aria-label="Open task: Write unit tests for auth module" draggable="true"
+                 ondragstart="dragStart(event,'task-2','todo')" ondragend="dragEnd(event)">
+              <p class="kanban-card__title">Write unit tests for auth module</p>
+              <div class="kanban-card__meta">
+                <span class="kanban-card__assignee">Unassigned</span>
+                <span class="kanban-card__deadline">May 15, 2026</span>
+              </div>
+              <div class="kanban-card__footer">
+                <span class="kanban-card__criticality criticality-medium">Medium</span>
+                <span class="kanban-card__score">4.20</span>
+              </div>
+            </div>
+
+            <div class="kanban-card" tabindex="0" role="button" aria-label="Open task: Update API documentation" draggable="true"
+                 ondragstart="dragStart(event,'task-3','todo')" ondragend="dragEnd(event)">
+              <p class="kanban-card__title">Update API documentation</p>
+              <div class="kanban-card__meta">
+                <span class="kanban-card__assignee">Marcus Lee</span>
+                <span class="kanban-card__deadline">Jun 1, 2026</span>
+              </div>
+              <div class="kanban-card__footer">
+                <span class="kanban-card__criticality criticality-low">Low</span>
+                <span class="kanban-card__score">1.50</span>
+              </div>
+            </div>
+
+          </div>
         </div>
 
-        <!-- Sort -->
-        <span class="filter-label">Sort by</span>
-        <div class="filter-select-wrap">
-          <select class="filter-select" id="sort-by" onchange="applyFilters()">
-            <option value="priority">Priority Score</option>
-            <option value="deadline">Deadline</option>
-            <option value="assignee">Assignee</option>
-          </select>
-          <svg class="filter-select-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none">
-            <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+        <!-- Column: In Progress -->
+        <div class="kanban-column" id="col-in_progress">
+          <div class="kanban-column__header">
+            <span class="kanban-column__label">In Progress</span>
+            <span class="kanban-column__count" id="count-in_progress">2</span>
+          </div>
+          <div class="kanban-column__cards" id="cards-in_progress">
+
+            <div class="kanban-card" tabindex="0" role="button" aria-label="Open task: Implement dark mode toggle" draggable="true"
+                 ondragstart="dragStart(event,'task-4','in_progress')" ondragend="dragEnd(event)">
+              <p class="kanban-card__title">Implement dark mode toggle</p>
+              <div class="kanban-card__meta">
+                <span class="kanban-card__assignee">Sarah Chen</span>
+                <span class="kanban-card__deadline">Apr 30, 2026</span>
+              </div>
+              <div class="kanban-card__footer">
+                <span class="kanban-card__criticality criticality-high">High</span>
+                <span class="kanban-card__score">7.80</span>
+              </div>
+            </div>
+
+            <div class="kanban-card" tabindex="0" role="button" aria-label="Open task: Set up CI/CD pipeline" draggable="true"
+                 ondragstart="dragStart(event,'task-5','in_progress')" ondragend="dragEnd(event)">
+              <p class="kanban-card__title">Set up CI/CD pipeline</p>
+              <div class="kanban-card__meta">
+                <span class="kanban-card__assignee">Marcus Lee</span>
+                <span class="kanban-card__deadline">May 5, 2026</span>
+              </div>
+              <div class="kanban-card__footer">
+                <span class="kanban-card__criticality criticality-extra-high">Extra High</span>
+                <span class="kanban-card__score">8.40</span>
+              </div>
+            </div>
+
+          </div>
         </div>
+
+        <!-- Column: Done -->
+        <div class="kanban-column" id="col-done">
+          <div class="kanban-column__header">
+            <span class="kanban-column__label">Done</span>
+            <span class="kanban-column__count" id="count-done">2</span>
+          </div>
+          <div class="kanban-column__cards" id="cards-done">
+
+            <div class="kanban-card" tabindex="0" role="button" aria-label="Open task: Initialize project repository" draggable="true"
+                 ondragstart="dragStart(event,'task-6','done')" ondragend="dragEnd(event)">
+              <p class="kanban-card__title">Initialize project repository</p>
+              <div class="kanban-card__meta">
+                <span class="kanban-card__assignee">Marcus Lee</span>
+                <span class="kanban-card__deadline">Apr 10, 2026</span>
+              </div>
+              <div class="kanban-card__footer">
+                <span class="kanban-card__criticality criticality-high">High</span>
+                <span class="kanban-card__score">6.00</span>
+              </div>
+            </div>
+
+            <div class="kanban-card" tabindex="0" role="button" aria-label="Open task: Design system tokens" draggable="true"
+                 ondragstart="dragStart(event,'task-7','done')" ondragend="dragEnd(event)">
+              <p class="kanban-card__title">Design system tokens</p>
+              <div class="kanban-card__meta">
+                <span class="kanban-card__assignee">Sarah Chen</span>
+                <span class="kanban-card__deadline">Apr 15, 2026</span>
+              </div>
+              <div class="kanban-card__footer">
+                <span class="kanban-card__criticality criticality-medium">Medium</span>
+                <span class="kanban-card__score">5.10</span>
+              </div>
+            </div>
+
+            <p class="kanban-column__empty" id="done-empty" style="display:none">No tasks</p>
+
+          </div>
+        </div>
+
       </div>
 
-      <div class="controls-right">
-        <!-- New task (owner only) -->
-        <button class="btn btn--primary btn--sm" type="button" onclick="openCreateDialog()">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path d="M7 2.333v9.334M2.333 7h9.334" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-          New task
-        </button>
+      <!-- Drag error (hidden by default) -->
+      <div class="server-error" id="drag-error" role="alert">
+        <span>Failed to update task status. Please try again.</span>
       </div>
-    </div>
 
-    <!-- Task table -->
-    <div class="task-table-wrap">
-      <table class="task-table" id="task-table">
-        <thead>
-          <tr>
-            <th style="width:30%">Title</th>
-            <th>Status</th>
-            <th>Assignee</th>
-            <th>Deadline</th>
-            <th>Criticality</th>
-            <th>Score</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="task-tbody">
-          <!-- populated by JS -->
-        </tbody>
-      </table>
-      <div id="empty-state" class="table-empty" style="display:none">
-        No tasks yet. Create the first one.
-      </div>
-    </div>
+    </section>
+
+    <!-- List tab placeholder -->
+    <section id="tab-list" style="display:none">
+      <p style="color:var(--muted-fg);font-size:0.8125rem;padding:2rem 0">← Switch to Board tab to see Phase 9 prototype</p>
+    </section>
 
   </div>
-</div>
-
-<!-- ═══════════════════════════════════════════════
-     TASK FORM DIALOG (create / edit)
-═══════════════════════════════════════════════ -->
-<div id="form-overlay" class="modal-overlay hidden" onclick="handleOverlayClick(event,'form-overlay')">
-  <div class="dialog" onclick="event.stopPropagation()">
-    <h2 class="dialog-title" id="form-dialog-title">New task</h2>
-    <p class="dialog-desc" id="form-dialog-desc">Fill in the details below to create a new task.</p>
-
-    <form id="task-form" onsubmit="handleFormSubmit(event)" novalidate>
-
-      <!-- Title -->
-      <div class="form-item">
-        <label class="form-label" for="f-title">Title</label>
-        <input class="form-input" id="f-title" type="text" placeholder="e.g. Implement authentication flow" maxlength="255" required />
-      </div>
-
-      <!-- Description -->
-      <div class="form-item">
-        <label class="form-label" for="f-desc">
-          Description <span class="optional">(optional)</span>
-        </label>
-        <textarea class="form-textarea" id="f-desc" placeholder="Additional context..." maxlength="2000" rows="2"></textarea>
-      </div>
-
-      <!-- Status + Deadline -->
-      <div class="form-row">
-        <div class="form-item">
-          <label class="form-label" for="f-status">Status</label>
-          <div class="form-select-wrap">
-            <select class="form-select" id="f-status">
-              <option value="todo">To Do</option>
-              <option value="in_progress">In Progress</option>
-              <option value="done">Done</option>
-            </select>
-            <svg class="form-select-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-        </div>
-        <div class="form-item">
-          <label class="form-label" for="f-deadline">
-            Deadline <span class="optional">(optional)</span>
-          </label>
-          <input class="form-date" id="f-deadline" type="date" />
-        </div>
-      </div>
-
-      <!-- Assignee + Criticality -->
-      <div class="form-row">
-        <div class="form-item">
-          <label class="form-label" for="f-assignee">Assignee</label>
-          <div class="form-select-wrap">
-            <select class="form-select" id="f-assignee">
-              <option value="__unassigned__">Unassigned</option>
-              <option value="u1">Alice Chen</option>
-              <option value="u2">Bob Kim</option>
-              <option value="u3">Carol Wu</option>
-            </select>
-            <svg class="form-select-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-        </div>
-        <div class="form-item">
-          <label class="form-label" for="f-criticality">Criticality</label>
-          <div class="form-select-wrap">
-            <select class="form-select" id="f-criticality">
-              <option value="1">Low</option>
-              <option value="2">Medium</option>
-              <option value="3">High</option>
-              <option value="4">Extra High</option>
-              <option value="5">Max</option>
-            </select>
-            <svg class="form-select-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-        </div>
-      </div>
-
-      <!-- Depends on -->
-      <div class="form-item">
-        <label class="form-label">
-          Depends on <span class="optional">(optional)</span>
-        </label>
-        <div class="dep-relative">
-          <button type="button" class="dep-trigger" id="dep-trigger" onclick="toggleDepDropdown()">
-            <span id="dep-label">Select dependencies...</span>
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
-          <div class="dep-dropdown hidden" id="dep-dropdown">
-            <!-- populated by JS based on existing tasks, excluding the one being edited -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Server error -->
-      <div class="server-error-inline" id="form-error" role="alert">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;margin-top:1px">
-          <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M8 4.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-          <circle cx="8" cy="11" r="0.75" fill="currentColor"/>
-        </svg>
-        <span id="form-error-msg"></span>
-      </div>
-
-      <!-- Footer -->
-      <div class="form-footer">
-        <button type="button" class="btn btn--secondary" onclick="closeDialog('form-overlay')">Cancel</button>
-        <button type="submit" class="btn btn--primary" id="form-submit-btn">Create task</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- ═══════════════════════════════════════════════
-     DELETE TASK DIALOG
-═══════════════════════════════════════════════ -->
-<div id="delete-overlay" class="modal-overlay hidden" onclick="handleOverlayClick(event,'delete-overlay')">
-  <div class="dialog alert-dialog" onclick="event.stopPropagation()">
-    <h2 class="dialog-title">Delete task</h2>
-    <div class="dialog-desc">
-      Are you sure you want to delete <strong id="delete-task-title">"this task"</strong>?
-      <span>This action cannot be undone.</span>
-    </div>
-
-    <div class="server-error-inline" id="delete-error" role="alert">
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;margin-top:1px">
-        <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
-        <path d="M8 4.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-        <circle cx="8" cy="11" r="0.75" fill="currentColor"/>
-      </svg>
-      <span id="delete-error-msg"></span>
-    </div>
-
-    <div class="alert-dialog-footer">
-      <button type="button" class="btn btn--secondary" id="delete-cancel-btn" onclick="closeDialog('delete-overlay')">Cancel</button>
-      <button type="button" class="btn btn--destructive" id="delete-confirm-btn" onclick="handleDeleteConfirm()">Delete</button>
-    </div>
-  </div>
-</div>
-
-<!-- ─── Prototype Navigation ─── -->
-<div class="proto-nav">
-  <div class="proto-nav-label">Phase 8 Prototype</div>
-  <button class="proto-btn active" onclick="showProtoView('list')">① Project Detail / List</button>
-  <button class="proto-btn" onclick="openCreateDialog()">② New Task Dialog</button>
-  <button class="proto-btn" onclick="openEditDialog()">③ Edit Task Dialog</button>
-  <button class="proto-btn" onclick="openDeleteDialog()">④ Delete Dialog</button>
-  <button class="proto-btn" onclick="showEmptyState()">⑤ Empty State</button>
 </div>
 
 <script>
-/* ─── Data ─── */
-const members = [
-  { id: 'u1', name: 'Alice Chen',  role: 'owner' },
-  { id: 'u2', name: 'Bob Kim',     role: 'member' },
-  { id: 'u3', name: 'Carol Wu',    role: 'member' },
-];
+  /* ── Role state ── */
+  let currentRole = 'owner';
+  let draggingTaskId = null;
+  let draggingFromCol = null;
 
-const today = new Date();
-const fmt = d => d ? new Date(d).toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'}) : '—';
-const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
-const nextWeek  = new Date(today); nextWeek.setDate(today.getDate() + 7);
-const nextMonth = new Date(today); nextMonth.setDate(today.getDate() + 30);
+  function setRole(role) {
+    currentRole = role;
+    document.getElementById('btn-owner').classList.toggle('active', role === 'owner');
+    document.getElementById('btn-member').classList.toggle('active', role === 'member');
+    document.getElementById('read-only-banner').style.display = role === 'member' ? 'inline-flex' : 'none';
+    // Make cards non-draggable for members
+    document.querySelectorAll('.kanban-card').forEach(card => {
+      card.draggable = role === 'owner';
+      card.style.cursor = role === 'owner' ? 'grab' : 'pointer';
+    });
+  }
 
-let tasks = [
-  {
-    id: 't1', title: 'Redesign landing page hero section',
-    status: 'in_progress', deadline: nextWeek.toISOString(),
-    assignee: { id: 'u1', name: 'Alice Chen' },
-    criticality: 5, priorityScore: 0.92,
-    dependsOn: [], description: 'Full visual overhaul of the above-the-fold area.',
-  },
-  {
-    id: 't2', title: 'Set up CI/CD pipeline with GitHub Actions',
-    status: 'todo', deadline: yesterday.toISOString(),
-    assignee: { id: 'u2', name: 'Bob Kim' },
-    criticality: 4, priorityScore: 0.78,
-    dependsOn: [], description: '',
-  },
-  {
-    id: 't3', title: 'Write unit tests for auth service',
-    status: 'todo', deadline: nextMonth.toISOString(),
-    assignee: null,
-    criticality: 3, priorityScore: 0.61,
-    dependsOn: [{ id: 't1', title: 'Redesign landing page hero section' }], description: '',
-  },
-  {
-    id: 't4', title: 'Migrate database to PostgreSQL 16',
-    status: 'done', deadline: yesterday.toISOString(),
-    assignee: { id: 'u3', name: 'Carol Wu' },
-    criticality: 2, priorityScore: 0.45,
-    dependsOn: [], description: 'Upgrade from v14. Run migration scripts.',
-  },
-  {
-    id: 't5', title: 'Update README with deployment instructions',
-    status: 'todo', deadline: null,
-    assignee: null,
-    criticality: 1, priorityScore: 0.18,
-    dependsOn: [], description: '',
-  },
-];
+  /* ── Tab switching ── */
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.removeAttribute('aria-selected'); });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    document.getElementById('tab-board').style.display = tab === 'board' ? '' : 'none';
+    document.getElementById('tab-list').style.display  = tab === 'list'  ? '' : 'none';
+  }
 
-const critMap = {
-  1: { label: 'Low',        cssClass: 'criticality-low' },
-  2: { label: 'Medium',     cssClass: 'criticality-medium' },
-  3: { label: 'High',       cssClass: 'criticality-high' },
-  4: { label: 'Extra High', cssClass: 'criticality-extra-high' },
-  5: { label: 'Max',        cssClass: 'criticality-max' },
-};
+  /* ── Drag and drop (native HTML5 for prototype) ── */
+  function dragStart(event, taskId, fromCol) {
+    if (currentRole !== 'owner') { event.preventDefault(); return; }
+    draggingTaskId = taskId;
+    draggingFromCol = fromCol;
+    event.currentTarget.classList.add('kanban-card--dragging');
+    event.dataTransfer.effectAllowed = 'move';
+  }
 
-const statusMap = {
-  todo:        { label: 'To Do',       cssClass: 'status-badge--todo' },
-  in_progress: { label: 'In Progress', cssClass: 'status-badge--in-progress' },
-  done:        { label: 'Done',        cssClass: 'status-badge--done' },
-};
+  function dragEnd(event) {
+    event.currentTarget.classList.remove('kanban-card--dragging');
+    document.querySelectorAll('.kanban-column').forEach(col => col.classList.remove('kanban-column--over'));
+  }
 
-/* ─── State ─── */
-let editingTaskId = null;
-let deletingTaskId = null;
-let selectedDeps = [];
+  /* Setup drop zones */
+  document.querySelectorAll('.kanban-column').forEach(col => {
+    col.addEventListener('dragover', e => {
+      if (currentRole !== 'owner') return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      document.querySelectorAll('.kanban-column').forEach(c => c.classList.remove('kanban-column--over'));
+      col.classList.add('kanban-column--over');
+    });
 
-/* ─── Rendering ─── */
-function isPastDue(task) {
-  return task.deadline && new Date(task.deadline) < new Date() && task.status !== 'done';
-}
+    col.addEventListener('dragleave', e => {
+      if (!col.contains(e.relatedTarget)) {
+        col.classList.remove('kanban-column--over');
+      }
+    });
 
-function renderTable() {
-  const assigneeFilter = document.getElementById('assignee-filter').value;
-  const sortBy = document.getElementById('sort-by').value;
+    col.addEventListener('drop', e => {
+      e.preventDefault();
+      col.classList.remove('kanban-column--over');
+      if (!draggingTaskId || currentRole !== 'owner') return;
 
-  let visible = tasks.filter(t => {
-    if (assigneeFilter === '__all__') return true;
-    if (assigneeFilter === '__unassigned__') return t.assignee === null;
-    return t.assignee?.id === assigneeFilter;
+      const colId = col.id.replace('col-', '');
+      if (colId === draggingFromCol) return;
+
+      // Move card DOM node
+      const cardEl = document.querySelector(`[aria-label]`);
+      const card = document.querySelector(`.kanban-card[ondragstart*="${draggingTaskId}"]`);
+      if (card) {
+        const targetCards = document.getElementById('cards-' + colId);
+        targetCards.appendChild(card);
+        // Update draggable metadata
+        card.setAttribute('ondragstart', `dragStart(event,'${draggingTaskId}','${colId}')`);
+        // Update counts
+        updateCounts();
+        // Show success feedback briefly
+        col.style.outline = '2px solid var(--foreground)';
+        setTimeout(() => col.style.outline = '', 500);
+      }
+
+      draggingTaskId = null;
+      draggingFromCol = null;
+    });
   });
 
-  visible.sort((a, b) => {
-    if (sortBy === 'priority') return b.priorityScore - a.priorityScore;
-    if (sortBy === 'deadline') {
-      if (!a.deadline && !b.deadline) return 0;
-      if (!a.deadline) return 1;
-      if (!b.deadline) return -1;
-      return new Date(a.deadline) - new Date(b.deadline);
+  function updateCounts() {
+    ['todo','in_progress','done'].forEach(status => {
+      const count = document.getElementById('cards-' + status).querySelectorAll('.kanban-card').length;
+      document.getElementById('count-' + status).textContent = count;
+    });
+  }
+
+  /* ── Error demo button ── */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'e' && !e.metaKey && !e.ctrlKey) {
+      const err = document.getElementById('drag-error');
+      err.classList.toggle('visible');
     }
-    if (sortBy === 'assignee') {
-      const an = a.assignee?.name ?? '';
-      const bn = b.assignee?.name ?? '';
-      if (!an && !bn) return 0;
-      if (!an) return 1;
-      if (!bn) return -1;
-      return an.localeCompare(bn);
-    }
-    return 0;
   });
-
-  const tbody = document.getElementById('task-tbody');
-  const empty = document.getElementById('empty-state');
-
-  if (visible.length === 0) {
-    tbody.innerHTML = '';
-    empty.style.display = '';
-    return;
-  }
-  empty.style.display = 'none';
-
-  tbody.innerHTML = visible.map(task => {
-    const crit = critMap[task.criticality];
-    const stat = statusMap[task.status];
-    const pastDue = isPastDue(task);
-    const deadlineStr = task.deadline ? fmt(task.deadline) : '—';
-    const pct = Math.round(task.priorityScore * 100);
-
-    return `
-    <tr>
-      <td>
-        <div class="task-title-cell" title="${task.title}">${task.title}</div>
-      </td>
-      <td>
-        <span class="status-badge ${stat.cssClass}">${stat.label}</span>
-      </td>
-      <td class="task-assignee-cell">${task.assignee?.name ?? '—'}</td>
-      <td class="task-deadline-cell${pastDue ? ' past-due' : ''}">${deadlineStr}</td>
-      <td>
-        <span class="criticality-badge ${crit.cssClass}">${crit.label}</span>
-      </td>
-      <td>
-        <div class="score-display">
-          <div class="score-bar"><div class="score-fill" style="width:${pct}%"></div></div>
-          <span class="task-score-cell">${task.priorityScore.toFixed(2)}</span>
-        </div>
-      </td>
-      <td class="task-actions-cell">
-        <button class="btn btn--ghost" aria-label="Edit task" onclick="openEditDialog('${task.id}')">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path d="M9.9 2.1a1.273 1.273 0 0 1 1.8 1.8L4.5 11.1l-2.4.6.6-2.4L9.9 2.1Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-        <button class="btn btn--ghost destructive" aria-label="Delete task" onclick="openDeleteDialog('${task.id}')">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path d="M1.75 3.5h10.5M5.25 3.5V2.333a.583.583 0 0 1 .583-.583h2.334a.583.583 0 0 1 .583.583V3.5m1.75 0-.583 7.583a.583.583 0 0 1-.583.584H4.666a.583.583 0 0 1-.583-.584L3.5 3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-      </td>
-    </tr>`;
-  }).join('');
-}
-
-function applyFilters() { renderTable(); }
-
-/* ─── Dep dropdown ─── */
-function buildDepDropdown(excludeId) {
-  const dd = document.getElementById('dep-dropdown');
-  const available = tasks.filter(t => t.id !== excludeId);
-  if (available.length === 0) {
-    dd.innerHTML = '<div class="dep-item" style="color:var(--muted-fg);cursor:default">No other tasks</div>';
-    return;
-  }
-  dd.innerHTML = available.map(t => `
-    <div class="dep-item${selectedDeps.includes(t.id) ? ' selected' : ''}" onclick="toggleDep('${t.id}','${t.title.replace(/'/g,"\\'")}')">
-      <div class="dep-check"></div>
-      <span>${t.title}</span>
-    </div>
-  `).join('');
-}
-
-function toggleDep(id, title) {
-  if (selectedDeps.includes(id)) {
-    selectedDeps = selectedDeps.filter(d => d !== id);
-  } else {
-    selectedDeps.push(id);
-  }
-  updateDepLabel();
-  buildDepDropdown(editingTaskId);
-}
-
-function updateDepLabel() {
-  const lbl = document.getElementById('dep-label');
-  const trigger = document.getElementById('dep-trigger');
-  if (selectedDeps.length === 0) {
-    lbl.textContent = 'Select dependencies...';
-    trigger.classList.remove('has-value');
-  } else {
-    lbl.textContent = `${selectedDeps.length} task${selectedDeps.length > 1 ? 's' : ''} selected`;
-    trigger.classList.add('has-value');
-  }
-}
-
-function toggleDepDropdown() {
-  const dd = document.getElementById('dep-dropdown');
-  dd.classList.toggle('hidden');
-}
-
-document.addEventListener('click', e => {
-  const dd = document.getElementById('dep-dropdown');
-  const trigger = document.getElementById('dep-trigger');
-  if (!dd.contains(e.target) && e.target !== trigger) {
-    dd.classList.add('hidden');
-  }
-});
-
-/* ─── Dialogs ─── */
-function openCreateDialog() {
-  editingTaskId = null;
-  selectedDeps = [];
-  document.getElementById('form-dialog-title').textContent = 'New task';
-  document.getElementById('form-dialog-desc').textContent = 'Fill in the details below to create a new task.';
-  document.getElementById('form-submit-btn').textContent = 'Create task';
-  document.getElementById('f-title').value = '';
-  document.getElementById('f-desc').value = '';
-  document.getElementById('f-status').value = 'todo';
-  document.getElementById('f-deadline').value = '';
-  document.getElementById('f-assignee').value = '__unassigned__';
-  document.getElementById('f-criticality').value = '1';
-  updateDepLabel();
-  buildDepDropdown(null);
-  document.getElementById('dep-dropdown').classList.add('hidden');
-  hideError('form-error');
-  document.getElementById('form-overlay').classList.remove('hidden');
-}
-
-function openEditDialog(taskId) {
-  const task = taskId ? tasks.find(t => t.id === taskId) : tasks[0];
-  if (!task) return;
-  editingTaskId = task.id;
-  selectedDeps = task.dependsOn.map(d => d.id);
-
-  document.getElementById('form-dialog-title').textContent = 'Edit task';
-  document.getElementById('form-dialog-desc').textContent = 'Update the task details.';
-  document.getElementById('form-submit-btn').textContent = 'Save changes';
-  document.getElementById('f-title').value = task.title;
-  document.getElementById('f-desc').value = task.description ?? '';
-  document.getElementById('f-status').value = task.status;
-  document.getElementById('f-deadline').value = task.deadline ? task.deadline.split('T')[0] : '';
-  document.getElementById('f-assignee').value = task.assignee?.id ?? '__unassigned__';
-  document.getElementById('f-criticality').value = String(task.criticality);
-  updateDepLabel();
-  buildDepDropdown(task.id);
-  document.getElementById('dep-dropdown').classList.add('hidden');
-  hideError('form-error');
-  document.getElementById('form-overlay').classList.remove('hidden');
-}
-
-function openDeleteDialog(taskId) {
-  const task = taskId ? tasks.find(t => t.id === taskId) : tasks[1];
-  if (!task) return;
-  deletingTaskId = task.id;
-  document.getElementById('delete-task-title').textContent = `"${task.title}"`;
-  hideError('delete-error');
-  document.getElementById('delete-overlay').classList.remove('hidden');
-}
-
-function closeDialog(overlayId) {
-  document.getElementById(overlayId).classList.add('hidden');
-}
-
-function handleOverlayClick(e, overlayId) {
-  if (e.target.id === overlayId) closeDialog(overlayId);
-}
-
-/* ─── Form submit (simulate) ─── */
-function handleFormSubmit(e) {
-  e.preventDefault();
-  const title = document.getElementById('f-title').value.trim();
-  if (!title) {
-    showError('form-error', 'Title is required.');
-    return;
-  }
-  const assigneeVal = document.getElementById('f-assignee').value;
-  const assignee = assigneeVal !== '__unassigned__'
-    ? members.find(m => m.id === assigneeVal) || null
-    : null;
-
-  const deadlineVal = document.getElementById('f-deadline').value;
-  const deadline = deadlineVal ? `${deadlineVal}T00:00:00.000Z` : null;
-
-  const criticality = parseInt(document.getElementById('f-criticality').value, 10);
-  const status = document.getElementById('f-status').value;
-
-  if (editingTaskId) {
-    const idx = tasks.findIndex(t => t.id === editingTaskId);
-    if (idx !== -1) {
-      tasks[idx] = { ...tasks[idx], title, status, deadline, assignee, criticality,
-        dependsOn: selectedDeps.map(id => { const t = tasks.find(t=>t.id===id); return {id,title:t?.title??''}; })
-      };
-    }
-  } else {
-    const newTask = {
-      id: 't' + Date.now(), title, status, deadline, assignee, criticality,
-      priorityScore: (criticality / 5) * 0.6 + Math.random() * 0.25,
-      dependsOn: selectedDeps.map(id => { const t = tasks.find(t=>t.id===id); return {id,title:t?.title??''}; }),
-      description: document.getElementById('f-desc').value,
-    };
-    tasks.unshift(newTask);
-  }
-  closeDialog('form-overlay');
-  renderTable();
-}
-
-/* ─── Delete confirm (simulate) ─── */
-function handleDeleteConfirm() {
-  if (!deletingTaskId) return;
-  tasks = tasks.filter(t => t.id !== deletingTaskId);
-  deletingTaskId = null;
-  closeDialog('delete-overlay');
-  renderTable();
-}
-
-/* ─── Errors ─── */
-function showError(id, msg) {
-  const el = document.getElementById(id);
-  const msgEl = document.getElementById(id + '-msg');
-  if (msgEl) msgEl.textContent = msg;
-  el.classList.add('visible');
-}
-function hideError(id) {
-  document.getElementById(id).classList.remove('visible');
-}
-
-/* ─── Proto helpers ─── */
-function showProtoView(view) {
-  document.querySelectorAll('.proto-btn').forEach(b => b.classList.remove('active'));
-  event?.target?.classList.add('active');
-}
-
-function showEmptyState() {
-  const saved = [...tasks];
-  tasks = [];
-  renderTable();
-  setTimeout(() => { tasks = saved; renderTable(); }, 2500);
-}
-
-/* ─── Init ─── */
-renderTable();
 </script>
 </body>
 </html>

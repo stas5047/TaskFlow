@@ -12,3 +12,8 @@ Cross-check every permission-related step. Flag violations as ⚠️ CONFLICT in
 Also plan verification text used `docker-compose up` without explicit `GET /health` requirement from AGENTS.
 **How to avoid:** In plan phase, treat AGENTS quality-gate section as hard baseline.
 Any lighter gate in plan must be marked as conflict and resolved before Step 1.
+
+### [2026-04-22] Shell command style in plan not aligned with execution environment
+**Phase:** implementation (found by Codex)
+**What happened:** quality-gate commands in `.context/plan.md` used bash chaining (`&&`). In this workspace shell (PowerShell), `&&` parsing failed and blocked gate execution until command was rewritten with explicit `$LASTEXITCODE` checks.
+**How to avoid:** In planning phase, match command syntax to declared environment (`powershell`) or provide shell-agnostic alternatives for quality gates.

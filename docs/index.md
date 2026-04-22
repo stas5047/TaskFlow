@@ -80,6 +80,9 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [frontend/src/App.tsx](../frontend/src/App.tsx) | App router + session-restore flow (`/login`, `/register`, `/projects`, `/projects/:id` -> `ProjectDetailPage`, `/projects/:id/settings`) |
 | [frontend/src/components/layout/ProtectedRoute.tsx](../frontend/src/components/layout/ProtectedRoute.tsx) | Auth gate component with session-restore loading UI |
 | [frontend/src/components/layout/Navbar.tsx](../frontend/src/components/layout/Navbar.tsx) | Fixed top navigation with user name and logout action |
+| [frontend/src/components/tasks/TaskBoardTab.tsx](../frontend/src/components/tasks/TaskBoardTab.tsx) | Kanban board tab with `@dnd-kit` drag-and-drop, optimistic status update, rollback on API error, and owner/member role behavior |
+| [frontend/src/components/tasks/KanbanColumn.tsx](../frontend/src/components/tasks/KanbanColumn.tsx) | Droppable status column with sortable context, task count badge, and empty-state rendering |
+| [frontend/src/components/tasks/KanbanCard.tsx](../frontend/src/components/tasks/KanbanCard.tsx) | Sortable task card with deadline/criticality display and `TaskFormDialog` integration on click |
 | [frontend/src/components/tasks/TaskListTab.tsx](../frontend/src/components/tasks/TaskListTab.tsx) | Project detail list tab with assignee filter, sort menu, task table, owner actions, and mutation refresh handlers |
 | [frontend/src/components/tasks/TaskFormDialog.tsx](../frontend/src/components/tasks/TaskFormDialog.tsx) | Create/edit task dialog (react-hook-form + zod), assignee select, criticality select, dependency multi-select |
 | [frontend/src/components/tasks/DeleteTaskDialog.tsx](../frontend/src/components/tasks/DeleteTaskDialog.tsx) | Destructive task delete confirmation using `AlertDialog` with async delete/error handling |
@@ -99,7 +102,7 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [frontend/src/components/ui/dialog.tsx](../frontend/src/components/ui/dialog.tsx) | shadcn/ui dialog primitives (generated) |
 | [frontend/src/components/ui/progress.tsx](../frontend/src/components/ui/progress.tsx) | shadcn/ui progress primitive (generated) |
 | [frontend/src/components/ui/separator.tsx](../frontend/src/components/ui/separator.tsx) | shadcn/ui separator primitive (generated) |
-| [frontend/src/index.css](../frontend/src/index.css) | Global prototype-aligned styles for auth/projects/settings pages, including project dialogs overlay and form layout |
+| [frontend/src/index.css](../frontend/src/index.css) | Global prototype-aligned styles for auth/projects/settings/task pages, including Kanban board/column/card styles |
 | [frontend/src/store/auth.store.ts](../frontend/src/store/auth.store.ts) | Zustand auth state + token localStorage lifecycle |
 | [frontend/src/store/projects.store.ts](../frontend/src/store/projects.store.ts) | Zustand projects state (`projects`, `currentProject`) and CRUD-oriented actions |
 | [frontend/src/api/axios.ts](../frontend/src/api/axios.ts) | Main axios client with auth header + 401 refresh/retry interceptors |
@@ -107,7 +110,7 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [frontend/src/services/auth.service.ts](../frontend/src/services/auth.service.ts) | Frontend auth API wrappers (`register`, `login`, `refresh`, `logout`, `getMe`) |
 | [frontend/src/services/projects.service.ts](../frontend/src/services/projects.service.ts) | Frontend projects API wrappers (`getAll`, `create`, `getOne`, `update`, `remove`, `join`, `getInviteCode`) |
 | [frontend/src/pages/LoginPage.tsx](../frontend/src/pages/LoginPage.tsx) | Login form page (zod + react-hook-form + shadcn) |
-| [frontend/src/pages/ProjectDetailPage.tsx](../frontend/src/pages/ProjectDetailPage.tsx) | Project detail route (`/projects/:id`) with list/board tabs, owner settings link, and project+tasks bootstrap loading |
+| [frontend/src/pages/ProjectDetailPage.tsx](../frontend/src/pages/ProjectDetailPage.tsx) | Project detail route (`/projects/:id`) with list tab + Kanban board tab, owner settings link, and project+tasks bootstrap loading |
 | [frontend/src/pages/ProjectsPage.tsx](../frontend/src/pages/ProjectsPage.tsx) | Projects dashboard route (`/projects`) with prototype-matched actions, card grid, and loading/empty/error states |
 | [frontend/src/pages/ProjectSettingsPage.tsx](../frontend/src/pages/ProjectSettingsPage.tsx) | Project settings route (`/projects/:id/settings`) with prototype-matched invite section, danger zone, and delete confirmation |
 | [frontend/src/pages/RegisterPage.tsx](../frontend/src/pages/RegisterPage.tsx) | Register form page (zod + react-hook-form + shadcn) |

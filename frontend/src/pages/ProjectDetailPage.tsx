@@ -3,6 +3,7 @@ import axios from 'axios';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import Navbar from '@/components/layout/Navbar';
+import TaskBoardTab from '@/components/tasks/TaskBoardTab';
 import TaskListTab from '@/components/tasks/TaskListTab';
 import * as projectsService from '@/services/projects.service';
 import * as tasksService from '@/services/tasks.service';
@@ -109,7 +110,7 @@ function ProjectDetailPage() {
               </div>
 
               {activeTab === 'list' && id ? <TaskListTab projectId={id} /> : null}
-              {activeTab === 'board' ? <div>Board - Phase 9</div> : null}
+              {activeTab === 'board' && id ? <TaskBoardTab projectId={id} /> : null}
             </>
           ) : null}
         </div>
