@@ -46,14 +46,15 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [backend/src/users/dto/user-profile.dto.ts](../backend/src/users/dto/user-profile.dto.ts) | User profile response DTO |
 | [backend/src/users/entities/user.entity.ts](../backend/src/users/entities/user.entity.ts) | `users` table entity |
 | [backend/src/projects/projects.module.ts](../backend/src/projects/projects.module.ts) | Projects feature module wiring (`ProjectsService`, `ProjectsController`, `ProjectRoleGuard`, repositories for `Project`, `ProjectMember`, `Task`) |
-| [backend/src/projects/projects.controller.ts](../backend/src/projects/projects.controller.ts) | Projects endpoints: `GET /projects`, `POST /projects`, `POST /projects/join`, `GET/PATCH/DELETE /projects/:id`, `GET /projects/:id/invite-code` |
-| [backend/src/projects/projects.service.ts](../backend/src/projects/projects.service.ts) | Projects business logic: create/update/delete, join by invite code, role-aware access checks, task progress aggregation |
+| [backend/src/projects/projects.controller.ts](../backend/src/projects/projects.controller.ts) | Projects endpoints: `GET /projects`, `POST /projects`, `POST /projects/join`, `GET/PATCH/DELETE /projects/:id`, `GET /projects/:id/invite-code`; detail response now includes `members[]` |
+| [backend/src/projects/projects.service.ts](../backend/src/projects/projects.service.ts) | Projects business logic: create/update/delete, join by invite code, role-aware access checks, task progress aggregation, and `getMembers(projectId)` mapper |
 | [backend/src/projects/projects.service.spec.ts](../backend/src/projects/projects.service.spec.ts) | Unit tests for `ProjectsService` |
 | [backend/src/projects/dto/create-project.dto.ts](../backend/src/projects/dto/create-project.dto.ts) | Request DTO for project creation (`title`, `description`) |
 | [backend/src/projects/dto/update-project.dto.ts](../backend/src/projects/dto/update-project.dto.ts) | Request DTO for project updates (`title?`, `description?`) |
 | [backend/src/projects/dto/join-project.dto.ts](../backend/src/projects/dto/join-project.dto.ts) | Request DTO for joining by invite code |
 | [backend/src/projects/dto/project-summary.dto.ts](../backend/src/projects/dto/project-summary.dto.ts) | Response DTOs: `TaskProgressDto`, `ProjectSummaryDto` |
-| [backend/src/projects/dto/project-detail.dto.ts](../backend/src/projects/dto/project-detail.dto.ts) | Response DTOs: `ProjectWeightsDto`, `ProjectDetailDto` (owner-only optional `inviteCode`) |
+| [backend/src/projects/dto/project-detail.dto.ts](../backend/src/projects/dto/project-detail.dto.ts) | Response DTOs: `ProjectWeightsDto`, `ProjectDetailDto` (owner-only optional `inviteCode`, plus `members[]`) |
+| [backend/src/projects/dto/project-member-summary.dto.ts](../backend/src/projects/dto/project-member-summary.dto.ts) | Response DTO for project member summary (`id` as userId, `name`, `email`, `role`) |
 | [backend/src/projects/dto/invite-code-response.dto.ts](../backend/src/projects/dto/invite-code-response.dto.ts) | Response DTO for invite code endpoint |
 | [backend/src/projects/entities/project.entity.ts](../backend/src/projects/entities/project.entity.ts) | `projects` table entity |
 | [backend/src/projects/entities/project-member.entity.ts](../backend/src/projects/entities/project-member.entity.ts) | `project_members` table entity (owner/member role, unique project+user) |
@@ -76,9 +77,19 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [backend/Dockerfile](../backend/Dockerfile) | Backend dev container image definition |
 | [backend/.env.example](../backend/.env.example) | Template for backend environment variables (copy to root `.env`) |
 | [frontend/](../frontend/) | React + Vite SPA |
-| [frontend/src/App.tsx](../frontend/src/App.tsx) | App router + session-restore flow (`/login`, `/register`, `/projects`, `/projects/:id`, `/projects/:id/settings`) |
+| [frontend/src/App.tsx](../frontend/src/App.tsx) | App router + session-restore flow (`/login`, `/register`, `/projects`, `/projects/:id` -> `ProjectDetailPage`, `/projects/:id/settings`) |
 | [frontend/src/components/layout/ProtectedRoute.tsx](../frontend/src/components/layout/ProtectedRoute.tsx) | Auth gate component with session-restore loading UI |
 | [frontend/src/components/layout/Navbar.tsx](../frontend/src/components/layout/Navbar.tsx) | Fixed top navigation with user name and logout action |
+| [frontend/src/components/tasks/TaskListTab.tsx](../frontend/src/components/tasks/TaskListTab.tsx) | Project detail list tab with assignee filter, sort menu, task table, owner actions, and mutation refresh handlers |
+| [frontend/src/components/tasks/TaskFormDialog.tsx](../frontend/src/components/tasks/TaskFormDialog.tsx) | Create/edit task dialog (react-hook-form + zod), assignee select, criticality select, dependency multi-select |
+| [frontend/src/components/tasks/DeleteTaskDialog.tsx](../frontend/src/components/tasks/DeleteTaskDialog.tsx) | Destructive task delete confirmation using `AlertDialog` with async delete/error handling |
+| [frontend/src/components/ui/alert-dialog.tsx](../frontend/src/components/ui/alert-dialog.tsx) | shadcn/ui alert dialog primitives (generated) |
+| [frontend/src/components/ui/command.tsx](../frontend/src/components/ui/command.tsx) | shadcn/ui command palette primitives (generated) |
+| [frontend/src/components/ui/dropdown-menu.tsx](../frontend/src/components/ui/dropdown-menu.tsx) | shadcn/ui dropdown menu primitives (generated) |
+| [frontend/src/components/ui/popover.tsx](../frontend/src/components/ui/popover.tsx) | shadcn/ui popover primitives (generated) |
+| [frontend/src/components/ui/select.tsx](../frontend/src/components/ui/select.tsx) | shadcn/ui select primitives (generated) |
+| [frontend/src/components/ui/table.tsx](../frontend/src/components/ui/table.tsx) | shadcn/ui table primitives (generated) |
+| [frontend/src/components/ui/tooltip.tsx](../frontend/src/components/ui/tooltip.tsx) | shadcn/ui tooltip primitives (generated) |
 | [frontend/src/components/projects/CreateProjectDialog.tsx](../frontend/src/components/projects/CreateProjectDialog.tsx) | New project dialog with prototype-aligned copy/styling, zod/react-hook-form validation, and API submit |
 | [frontend/src/components/projects/JoinProjectDialog.tsx](../frontend/src/components/projects/JoinProjectDialog.tsx) | Join project dialog with prototype-aligned copy/styling, invite-code validation, and API error handling |
 | [frontend/src/components/projects/ProjectCard.tsx](../frontend/src/components/projects/ProjectCard.tsx) | Clickable project summary card with prototype-matched structure, role badge, and task progress |
@@ -96,13 +107,18 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [frontend/src/services/auth.service.ts](../frontend/src/services/auth.service.ts) | Frontend auth API wrappers (`register`, `login`, `refresh`, `logout`, `getMe`) |
 | [frontend/src/services/projects.service.ts](../frontend/src/services/projects.service.ts) | Frontend projects API wrappers (`getAll`, `create`, `getOne`, `update`, `remove`, `join`, `getInviteCode`) |
 | [frontend/src/pages/LoginPage.tsx](../frontend/src/pages/LoginPage.tsx) | Login form page (zod + react-hook-form + shadcn) |
+| [frontend/src/pages/ProjectDetailPage.tsx](../frontend/src/pages/ProjectDetailPage.tsx) | Project detail route (`/projects/:id`) with list/board tabs, owner settings link, and project+tasks bootstrap loading |
 | [frontend/src/pages/ProjectsPage.tsx](../frontend/src/pages/ProjectsPage.tsx) | Projects dashboard route (`/projects`) with prototype-matched actions, card grid, and loading/empty/error states |
 | [frontend/src/pages/ProjectSettingsPage.tsx](../frontend/src/pages/ProjectSettingsPage.tsx) | Project settings route (`/projects/:id/settings`) with prototype-matched invite section, danger zone, and delete confirmation |
 | [frontend/src/pages/RegisterPage.tsx](../frontend/src/pages/RegisterPage.tsx) | Register form page (zod + react-hook-form + shadcn) |
 | [frontend/src/schemas/auth.schemas.ts](../frontend/src/schemas/auth.schemas.ts) | Zod schemas + inferred form types for auth pages |
 | [frontend/src/schemas/projects.schemas.ts](../frontend/src/schemas/projects.schemas.ts) | Zod schemas + inferred form types for project create/join forms |
+| [frontend/src/schemas/tasks.schemas.ts](../frontend/src/schemas/tasks.schemas.ts) | Zod schema + inferred form values for task create/edit dialog |
 | [frontend/src/types/auth.types.ts](../frontend/src/types/auth.types.ts) | Shared TypeScript interfaces for auth payload/state |
-| [frontend/src/types/projects.types.ts](../frontend/src/types/projects.types.ts) | Shared TypeScript interfaces for project DTOs and request payloads |
+| [frontend/src/types/projects.types.ts](../frontend/src/types/projects.types.ts) | Shared TypeScript interfaces for project DTOs and request payloads (includes `members[]`) |
+| [frontend/src/types/tasks.types.ts](../frontend/src/types/tasks.types.ts) | Shared TypeScript interfaces/constants for task DTOs, status options, and criticality badge options |
+| [frontend/src/services/tasks.service.ts](../frontend/src/services/tasks.service.ts) | Frontend task API wrappers (`getAll`, `getOne`, `create`, `update`, `updateStatus`, `remove`) |
+| [frontend/src/store/tasks.store.ts](../frontend/src/store/tasks.store.ts) | Zustand tasks state (`tasks`, `sortBy`, `filterAssigneeId`) with mutation helpers |
 | [frontend/src/types/axios.d.ts](../frontend/src/types/axios.d.ts) | Axios module augmentation for `_retry` interceptor flag |
 | [frontend/src/lib/utils.ts](../frontend/src/lib/utils.ts) | `cn()` utility for conditional Tailwind class merging (shadcn) |
 | [frontend/vite.config.ts](../frontend/vite.config.ts) | Vite config - `@` alias and Vitest jsdom environment |

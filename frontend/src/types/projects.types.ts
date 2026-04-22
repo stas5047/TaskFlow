@@ -9,6 +9,13 @@ export interface ProjectWeights {
   dependencies: number;
 }
 
+export interface ProjectMemberSummary {
+  id: string;
+  name: string;
+  email: string;
+  role: 'owner' | 'member';
+}
+
 export interface ProjectSummaryDto {
   id: string;
   title: string;
@@ -21,6 +28,7 @@ export interface ProjectSummaryDto {
 export interface ProjectDetailDto extends ProjectSummaryDto {
   inviteCode?: string;
   weights: ProjectWeights;
+  members: ProjectMemberSummary[];
 }
 
 export interface InviteCodeResponseDto {

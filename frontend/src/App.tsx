@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
 import LoginPage from '@/pages/LoginPage';
+import ProjectDetailPage from '@/pages/ProjectDetailPage';
 import ProjectsPage from '@/pages/ProjectsPage';
 import ProjectSettingsPage from '@/pages/ProjectSettingsPage';
 import RegisterPage from '@/pages/RegisterPage';
@@ -70,7 +71,7 @@ function AppRoutes() {
         path="/projects/:id"
         element={
           <ProtectedRoute>
-            <div />
+            <ProjectDetailPage />
           </ProtectedRoute>
         }
       />

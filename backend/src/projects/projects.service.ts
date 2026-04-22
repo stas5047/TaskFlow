@@ -9,6 +9,7 @@ import { DataSource, Repository } from 'typeorm';
 import { Task } from '../tasks/entities/task.entity';
 import { TaskStatus } from '../tasks/enums/task-status.enum';
 import { CreateProjectDto } from './dto/create-project.dto';
+import { ProjectMemberSummaryDto } from './dto/project-member-summary.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { ProjectMember } from './entities/project-member.entity';
 import { Project } from './entities/project.entity';
@@ -217,6 +218,20 @@ export class ProjectsService {
     }
 
     return project.inviteCode;
+  }
+
+  async getMembers(projectId: string): Promise<ProjectMemberSummaryDto[]> {
+    const members = await this.memberRepository.find({
+      where: { projectId },
+      relations: ['user'],
+    });
+
+    return members.map((member) => ({
+      id: member.userId,
+      name: member.user.name,
+      email: member.user.email,
+      role: member.role,
+    }));
   }
 
   private async getProjectsWithProgress(

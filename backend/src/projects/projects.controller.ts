@@ -28,6 +28,7 @@ import { CreateProjectDto } from './dto/create-project.dto';
 import { InviteCodeResponseDto } from './dto/invite-code-response.dto';
 import { JoinProjectDto } from './dto/join-project.dto';
 import { ProjectDetailDto } from './dto/project-detail.dto';
+import { ProjectMemberSummaryDto } from './dto/project-member-summary.dto';
 import { ProjectSummaryDto } from './dto/project-summary.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { Project } from './entities/project.entity';
@@ -61,10 +62,12 @@ export class ProjectsController {
     @Req() req: Request & { user: { userId: string } },
   ): Promise<ProjectDetailDto> {
     const created = await this.projectsService.create(req.user.userId, dto);
+    const members = await this.projectsService.getMembers(created.project.id);
     return this.toDetailDto(
       created.project,
       created.role,
       created.taskProgress,
+      members,
     );
   }
 
@@ -81,7 +84,13 @@ export class ProjectsController {
       req.user.userId,
       dto.inviteCode,
     );
-    return this.toDetailDto(joined.project, joined.role, joined.taskProgress);
+    const members = await this.projectsService.getMembers(joined.project.id);
+    return this.toDetailDto(
+      joined.project,
+      joined.role,
+      joined.taskProgress,
+      members,
+    );
   }
 
   @Get(':id')
@@ -98,7 +107,13 @@ export class ProjectsController {
       projectId,
       req.user.userId,
     );
-    return this.toDetailDto(found.project, found.role, found.taskProgress);
+    const members = await this.projectsService.getMembers(projectId);
+    return this.toDetailDto(
+      found.project,
+      found.role,
+      found.taskProgress,
+      members,
+    );
   }
 
   @Patch(':id')
@@ -117,10 +132,12 @@ export class ProjectsController {
       req.user.userId,
       dto,
     );
+    const members = await this.projectsService.getMembers(projectId);
     return this.toDetailDto(
       updated.project,
       updated.role,
       updated.taskProgress,
+      members,
     );
   }
 
@@ -174,6 +191,7 @@ export class ProjectsController {
     project: Project,
     role: ProjectMemberRole,
     taskProgress: { done: number; total: number },
+    members: ProjectMemberSummaryDto[],
   ): ProjectDetailDto {
     return {
       ...this.toSummaryDto(project, role, taskProgress),
@@ -184,6 +202,7 @@ export class ProjectsController {
         criticality: project.weightCriticality,
         dependencies: project.weightDependencies,
       },
+      members,
     };
   }
 }
