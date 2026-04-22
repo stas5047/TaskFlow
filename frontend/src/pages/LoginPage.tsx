@@ -126,13 +126,13 @@ function LoginPage() {
               </Button>
 
               {serverError ? (
-                <div className="server-error" role="alert">
+                <div className="server-error visible" role="alert">
                   <svg className="server-error-icon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5" />
                     <path d="M8 4.5v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                     <circle cx="8" cy="11" r="0.75" fill="currentColor" />
                   </svg>
-                  {serverError}
+                  <span>{serverError}</span>
                 </div>
               ) : null}
             </form>

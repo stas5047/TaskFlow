@@ -1,5 +1,6 @@
-﻿import { create } from 'zustand';
+import { create } from 'zustand';
 
+import { useProjectsStore } from '@/store/projects.store';
 import type { AuthState } from '@/types/auth.types';
 
 const ACCESS_TOKEN_KEY = 'taskflow_access_token';
@@ -29,6 +30,9 @@ export const useAuthStore = create<AuthState>()((set) => ({
       accessToken: null,
       isAuthenticated: false,
     });
+
+    useProjectsStore.getState().setProjects([]);
+    useProjectsStore.getState().setCurrentProject(null);
   },
   setInitialized: () => {
     set({ isInitialized: true });

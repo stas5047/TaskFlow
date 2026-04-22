@@ -68,16 +68,33 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [backend/Dockerfile](../backend/Dockerfile) | Backend dev container image definition |
 | [backend/.env.example](../backend/.env.example) | Template for backend environment variables (copy to root `.env`) |
 | [frontend/](../frontend/) | React + Vite SPA |
-| [frontend/src/App.tsx](../frontend/src/App.tsx) | App router + session-restore flow (`/login`, `/register`, `/projects`) |
+| [frontend/src/App.tsx](../frontend/src/App.tsx) | App router + session-restore flow (`/login`, `/register`, `/projects`, `/projects/:id`, `/projects/:id/settings`) |
 | [frontend/src/components/layout/ProtectedRoute.tsx](../frontend/src/components/layout/ProtectedRoute.tsx) | Auth gate component with session-restore loading UI |
+| [frontend/src/components/layout/Navbar.tsx](../frontend/src/components/layout/Navbar.tsx) | Fixed top navigation with user name and logout action |
+| [frontend/src/components/projects/CreateProjectDialog.tsx](../frontend/src/components/projects/CreateProjectDialog.tsx) | New project dialog with prototype-aligned copy/styling, zod/react-hook-form validation, and API submit |
+| [frontend/src/components/projects/JoinProjectDialog.tsx](../frontend/src/components/projects/JoinProjectDialog.tsx) | Join project dialog with prototype-aligned copy/styling, invite-code validation, and API error handling |
+| [frontend/src/components/projects/ProjectCard.tsx](../frontend/src/components/projects/ProjectCard.tsx) | Clickable project summary card with prototype-matched structure, role badge, and task progress |
+| [frontend/src/components/projects/RoleBadge.tsx](../frontend/src/components/projects/RoleBadge.tsx) | Owner/member badge element styled to match dashboard card prototype |
+| [frontend/src/components/projects/TaskProgressBar.tsx](../frontend/src/components/projects/TaskProgressBar.tsx) | Task progress row (`done/total` + percent) and fill bar for project cards |
+| [frontend/src/components/ui/badge.tsx](../frontend/src/components/ui/badge.tsx) | shadcn/ui badge primitive (generated) |
+| [frontend/src/components/ui/dialog.tsx](../frontend/src/components/ui/dialog.tsx) | shadcn/ui dialog primitives (generated) |
+| [frontend/src/components/ui/progress.tsx](../frontend/src/components/ui/progress.tsx) | shadcn/ui progress primitive (generated) |
+| [frontend/src/components/ui/separator.tsx](../frontend/src/components/ui/separator.tsx) | shadcn/ui separator primitive (generated) |
+| [frontend/src/index.css](../frontend/src/index.css) | Global prototype-aligned styles for auth/projects/settings pages, including project dialogs overlay and form layout |
 | [frontend/src/store/auth.store.ts](../frontend/src/store/auth.store.ts) | Zustand auth state + token localStorage lifecycle |
+| [frontend/src/store/projects.store.ts](../frontend/src/store/projects.store.ts) | Zustand projects state (`projects`, `currentProject`) and CRUD-oriented actions |
 | [frontend/src/api/axios.ts](../frontend/src/api/axios.ts) | Main axios client with auth header + 401 refresh/retry interceptors |
 | [frontend/src/api/refresh.ts](../frontend/src/api/refresh.ts) | Isolated refresh-token caller + shared refresh promise |
 | [frontend/src/services/auth.service.ts](../frontend/src/services/auth.service.ts) | Frontend auth API wrappers (`register`, `login`, `refresh`, `logout`, `getMe`) |
+| [frontend/src/services/projects.service.ts](../frontend/src/services/projects.service.ts) | Frontend projects API wrappers (`getAll`, `create`, `getOne`, `update`, `remove`, `join`, `getInviteCode`) |
 | [frontend/src/pages/LoginPage.tsx](../frontend/src/pages/LoginPage.tsx) | Login form page (zod + react-hook-form + shadcn) |
+| [frontend/src/pages/ProjectsPage.tsx](../frontend/src/pages/ProjectsPage.tsx) | Projects dashboard route (`/projects`) with prototype-matched actions, card grid, and loading/empty/error states |
+| [frontend/src/pages/ProjectSettingsPage.tsx](../frontend/src/pages/ProjectSettingsPage.tsx) | Project settings route (`/projects/:id/settings`) with prototype-matched invite section, danger zone, and delete confirmation |
 | [frontend/src/pages/RegisterPage.tsx](../frontend/src/pages/RegisterPage.tsx) | Register form page (zod + react-hook-form + shadcn) |
 | [frontend/src/schemas/auth.schemas.ts](../frontend/src/schemas/auth.schemas.ts) | Zod schemas + inferred form types for auth pages |
+| [frontend/src/schemas/projects.schemas.ts](../frontend/src/schemas/projects.schemas.ts) | Zod schemas + inferred form types for project create/join forms |
 | [frontend/src/types/auth.types.ts](../frontend/src/types/auth.types.ts) | Shared TypeScript interfaces for auth payload/state |
+| [frontend/src/types/projects.types.ts](../frontend/src/types/projects.types.ts) | Shared TypeScript interfaces for project DTOs and request payloads |
 | [frontend/src/types/axios.d.ts](../frontend/src/types/axios.d.ts) | Axios module augmentation for `_retry` interceptor flag |
 | [frontend/src/lib/utils.ts](../frontend/src/lib/utils.ts) | `cn()` utility for conditional Tailwind class merging (shadcn) |
 | [frontend/vite.config.ts](../frontend/vite.config.ts) | Vite config - `@` alias and Vitest jsdom environment |
