@@ -3,7 +3,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import axios from 'axios';
 import { useForm } from 'react-hook-form';
 
-import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -118,10 +117,6 @@ function CreateProjectDialog({ open, onOpenChange, onSuccess }: CreateProjectDia
               )}
             />
 
-            <Button className="create-project-submit" type="submit" disabled={form.formState.isSubmitting}>
-              Create project
-            </Button>
-
             <div className={`server-error${serverError ? ' visible' : ''}`} role="alert">
               <svg className="server-error-icon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5" />
@@ -129,6 +124,11 @@ function CreateProjectDialog({ open, onOpenChange, onSuccess }: CreateProjectDia
                 <circle cx="8" cy="11" r="0.75" fill="currentColor" />
               </svg>
               <span>{serverError}</span>
+            </div>
+
+            <div className="form-footer">
+              <button type="button" className="btn btn--secondary" onClick={() => handleOpenChange(false)}>Cancel</button>
+              <button type="submit" className="btn btn--primary" disabled={form.formState.isSubmitting}>Create project</button>
             </div>
           </form>
         </Form>

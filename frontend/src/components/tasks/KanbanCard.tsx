@@ -67,7 +67,10 @@ function KanbanCard({ task, projectId, isOwner, currentUserId, members, tasks }:
         </div>
         <div className="kanban-card__footer">
           <span className={cn('kanban-card__criticality', criticality.cssClass)}>{criticality.label}</span>
-          <span className="kanban-card__score">{task.priorityScore.toFixed(2)}</span>
+          <div className="kanban-card__score-wrap">
+            <span className="kanban-card__score">{task.priorityScore.toFixed(2)}</span>
+            <div className="score-bar"><div className="score-bar__fill" style={{ width: `${Math.min(task.priorityScore * 100, 100)}%` }} /></div>
+          </div>
         </div>
       </div>
 

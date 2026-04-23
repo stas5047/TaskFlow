@@ -1,12 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Check, ChevronDown, Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import DeleteTaskDialog from '@/components/tasks/DeleteTaskDialog';
 import TaskFormDialog from '@/components/tasks/TaskFormDialog';
-import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -81,52 +78,52 @@ function TaskListTab({ projectId }: TaskListTabProps) {
         <div className="controls-row">
           <div className="controls-left">
           <span className="filter-label">Assignee</span>
-          <Select
-            value={filterValue}
-            onValueChange={(value) => {
-              if (value === '__all__') setFilterAssignee(null);
-              else if (value === '__unassigned__') setFilterAssignee('unassigned');
-              else setFilterAssignee(value);
-            }}
-          >
-            <SelectTrigger className="w-[14rem]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__all__">All</SelectItem>
-              <SelectItem value="__unassigned__">Unassigned</SelectItem>
+          <div className="filter-select-wrap">
+            <select
+              className="filter-select"
+              value={filterValue}
+              onChange={(e) => {
+                const value = e.target.value;
+                if (value === '__all__') setFilterAssignee(null);
+                else if (value === '__unassigned__') setFilterAssignee('unassigned');
+                else setFilterAssignee(value);
+              }}
+            >
+              <option value="__all__">All</option>
+              <option value="__unassigned__">Unassigned</option>
               {members.map((member) => (
-                <SelectItem key={member.id} value={member.id}>
-                  {member.name}
-                </SelectItem>
+                <option key={member.id} value={member.id}>{member.name}</option>
               ))}
-            </SelectContent>
-          </Select>
+            </select>
+            <svg className="filter-select-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </div>
 
           <span className="filter-label">Sort by</span>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="gap-2 border-border">
-                {sortBy === 'priority' ? 'Priority Score' : sortBy === 'deadline' ? 'Deadline' : 'Assignee'}
-                <ChevronDown className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-            <DropdownMenuItem onClick={() => setSortBy('priority')}>
-              Priority Score
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setSortBy('deadline')}>
-              Deadline
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setSortBy('assignee')}>
-              Assignee
-            </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="filter-select-wrap">
+            <select
+              className="filter-select"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as 'priority' | 'deadline' | 'assignee')}
+            >
+              <option value="priority">Priority Score</option>
+              <option value="deadline">Deadline</option>
+              <option value="assignee">Assignee</option>
+            </select>
+            <svg className="filter-select-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M2 4.5L6 8.5L10 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </div>
         </div>
         <div className="controls-right">
           {role === 'owner' ? (
-            <Button onClick={() => setShowCreateDialog(true)}>+ New task</Button>
+            <button type="button" className="btn btn--primary btn--sm" onClick={() => setShowCreateDialog(true)}>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M7 2.333v9.334M2.333 7h9.334" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+              </svg>
+              New task
+            </button>
           ) : null}
         </div>
         </div>
@@ -176,15 +173,20 @@ function TaskListTab({ projectId }: TaskListTabProps) {
                     <TableCell>
                       <span className={cn('kanban-card__criticality', criticality.cssClass)}>{criticality.label}</span>
                     </TableCell>
-                    <TableCell className="task-score-cell">{task.priorityScore.toFixed(2)}</TableCell>
+                    <TableCell className="task-score-cell">
+                      <div className="task-score-wrap">
+                        <span>{task.priorityScore.toFixed(2)}</span>
+                        <div className="score-bar"><div className="score-bar__fill" style={{ width: `${Math.min(task.priorityScore * 100, 100)}%` }} /></div>
+                      </div>
+                    </TableCell>
                     {role === 'owner' ? (
                       <TableCell className="task-actions-cell">
-                      <Button variant="ghost" size="icon" className="border-0" aria-label="Edit task" onClick={() => setEditingTask(task)}>
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="border-0" aria-label="Delete task" onClick={() => setDeletingTask(task)}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <button type="button" className="action-btn" aria-label="Edit task" onClick={() => setEditingTask(task)}>
+                        <Pencil size={15} />
+                      </button>
+                      <button type="button" className="action-btn action-btn--danger" aria-label="Delete task" onClick={() => setDeletingTask(task)}>
+                        <Trash2 size={15} />
+                      </button>
                     </TableCell>
                     ) : null}
                   </TableRow>

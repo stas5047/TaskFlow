@@ -4,11 +4,8 @@ import type { MouseEvent } from 'react';
 
 import {
   AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
-  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
@@ -62,16 +59,10 @@ function DeleteTaskDialog({ open, onOpenChange, task, projectId, onSuccess }: De
             {`Are you sure you want to delete "${task?.title ?? 'this task'}"? This action cannot be undone.`}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter className="alert-dialog-footer">
-          <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            disabled={isDeleting}
-            onClick={(event) => void handleConfirm(event)}
-            className="bg-[var(--destructive)] text-white hover:bg-[var(--destructive)]/90"
-          >
-            Delete
-          </AlertDialogAction>
-        </AlertDialogFooter>
+        <div className="alert-dialog-footer">
+          <button type="button" className="btn btn--secondary" disabled={isDeleting} onClick={() => onOpenChange(false)}>Cancel</button>
+          <button type="button" className="btn btn--destructive" disabled={isDeleting} onClick={(event) => void handleConfirm(event)}>Delete</button>
+        </div>
         <div className={`server-error-inline${serverError ? ' visible' : ''}`} role="alert">
           <span>{serverError}</span>
         </div>

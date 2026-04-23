@@ -84,7 +84,7 @@ function ProjectDetailPage() {
                   <Link to={`/projects/${id}/settings`} className="settings-link">
                     Settings
                   </Link>
-                ) : null}
+                ) : <span />}
               </header>
 
               <div className="tabs-bar" role="tablist">

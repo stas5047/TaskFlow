@@ -189,9 +189,9 @@ function TaskFormDialog({ open, onOpenChange, projectId, members, tasks, editing
             )} />
             <div className={`server-error-inline${serverError ? ' visible' : ''}`} role="alert"><span>{serverError}</span></div>
             <div className="form-footer">
-              <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>{readOnly ? 'Close' : 'Cancel'}</Button>
+              <button type="button" className="btn btn--secondary" onClick={() => handleOpenChange(false)}>{readOnly ? 'Close' : 'Cancel'}</button>
               {!readOnly ? (
-                <Button type="submit" disabled={form.formState.isSubmitting}>{editingTask ? 'Save changes' : 'Create task'}</Button>
+                <button type="submit" className="btn btn--primary" disabled={form.formState.isSubmitting}>{editingTask ? 'Save changes' : 'Create task'}</button>
               ) : null}
             </div>
           </form>

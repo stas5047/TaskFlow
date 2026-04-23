@@ -12,14 +12,10 @@ import {
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
-  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import * as projectsService from '@/services/projects.service';
 import { useProjectsStore } from '@/store/projects.store';
 
@@ -222,16 +218,14 @@ function ProjectSettingsPage() {
                 </p>
                 <div className="settings-invite-row">
                   <code className="settings-invite-code">{inviteCode ?? 'Unavailable'}</code>
-                  <Button
+                  <button
                     type="button"
-                    variant="outline"
-                    onClick={() => {
-                      void handleCopy();
-                    }}
+                    className="settings-copy-btn"
+                    onClick={() => { void handleCopy(); }}
                     disabled={!inviteCode}
                   >
                     {isCopied ? 'Copied' : 'Copy'}
-                  </Button>
+                  </button>
                 </div>
               </section>
 
@@ -244,14 +238,14 @@ function ProjectSettingsPage() {
 
                 <form onSubmit={handleSubmit(handleWeightsSave)} noValidate>
                   <div className="weights-grid">
-                    <div className="weights-field">
-                      <Label htmlFor="weight-urgency">W1 - Urgency</Label>
+                    <div className="weights-field weights-field--urgency">
+                      <label htmlFor="weight-urgency" className="form-label">W1 — Urgency</label>
                       <Controller
                         name="urgency"
                         control={control}
                         render={({ field, fieldState }) => (
                           <>
-                            <Input
+                            <input
                               id="weight-urgency"
                               type="number"
                               step="0.01"
@@ -259,24 +253,24 @@ function ProjectSettingsPage() {
                               max="1"
                               value={field.value}
                               onChange={(event) => field.onChange(Number.parseFloat(event.target.value))}
-                              className={fieldState.error ? 'border-destructive focus-visible:ring-destructive/25' : ''}
+                              className={`form-input${fieldState.error ? ' form-input--error' : ''}`}
                             />
                             {fieldState.error ? (
-                              <p className="text-xs text-destructive">{fieldState.error.message}</p>
+                              <p className="form-message text-destructive">{fieldState.error.message}</p>
                             ) : null}
                           </>
                         )}
                       />
                     </div>
 
-                    <div className="weights-field">
-                      <Label htmlFor="weight-criticality">W2 - Criticality</Label>
+                    <div className="weights-field weights-field--criticality">
+                      <label htmlFor="weight-criticality" className="form-label">W2 — Criticality</label>
                       <Controller
                         name="criticality"
                         control={control}
                         render={({ field, fieldState }) => (
                           <>
-                            <Input
+                            <input
                               id="weight-criticality"
                               type="number"
                               step="0.01"
@@ -284,24 +278,24 @@ function ProjectSettingsPage() {
                               max="1"
                               value={field.value}
                               onChange={(event) => field.onChange(Number.parseFloat(event.target.value))}
-                              className={fieldState.error ? 'border-destructive focus-visible:ring-destructive/25' : ''}
+                              className={`form-input${fieldState.error ? ' form-input--error' : ''}`}
                             />
                             {fieldState.error ? (
-                              <p className="text-xs text-destructive">{fieldState.error.message}</p>
+                              <p className="form-message text-destructive">{fieldState.error.message}</p>
                             ) : null}
                           </>
                         )}
                       />
                     </div>
 
-                    <div className="weights-field">
-                      <Label htmlFor="weight-dependencies">W3 - Dependencies</Label>
+                    <div className="weights-field weights-field--dependencies">
+                      <label htmlFor="weight-dependencies" className="form-label">W3 — Dependencies</label>
                       <Controller
                         name="dependencies"
                         control={control}
                         render={({ field, fieldState }) => (
                           <>
-                            <Input
+                            <input
                               id="weight-dependencies"
                               type="number"
                               step="0.01"
@@ -309,10 +303,10 @@ function ProjectSettingsPage() {
                               max="1"
                               value={field.value}
                               onChange={(event) => field.onChange(Number.parseFloat(event.target.value))}
-                              className={fieldState.error ? 'border-destructive focus-visible:ring-destructive/25' : ''}
+                              className={`form-input${fieldState.error ? ' form-input--error' : ''}`}
                             />
                             {fieldState.error ? (
-                              <p className="text-xs text-destructive">{fieldState.error.message}</p>
+                              <p className="form-message text-destructive">{fieldState.error.message}</p>
                             ) : null}
                           </>
                         )}
@@ -336,12 +330,9 @@ function ProjectSettingsPage() {
                   </div>
 
                   <div className="form-footer">
-                    <Button
-                      type="submit"
-                      disabled={!sumIsValid || weightsSaving}
-                    >
+                    <button type="submit" className="btn btn--primary" disabled={!sumIsValid || weightsSaving}>
                       {weightsSaving ? 'Saving...' : 'Save Weights'}
-                    </Button>
+                    </button>
                   </div>
                 </form>
               </section>
@@ -354,28 +345,24 @@ function ProjectSettingsPage() {
 
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button type="button" variant="destructive" className="settings-delete-btn">
-                      Delete project
-                    </Button>
+                    <button type="button" className="settings-delete-btn">Delete project</button>
                   </AlertDialogTrigger>
-                  <AlertDialogContent>
+                  <AlertDialogContent className="dialog alert-dialog">
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Delete project?</AlertDialogTitle>
-                      <AlertDialogDescription>
+                      <AlertDialogTitle className="dialog-title">Delete project?</AlertDialogTitle>
+                      <AlertDialogDescription className="dialog-desc">
                         This will permanently delete <strong>{currentProject?.title ?? 'this project'}</strong> and all its tasks.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <div className="alert-dialog-footer">
+                      <AlertDialogCancel className="btn btn--secondary">Cancel</AlertDialogCancel>
                       <AlertDialogAction
-                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                        onClick={() => {
-                          void handleDelete();
-                        }}
+                        className="btn btn--destructive"
+                        onClick={() => { void handleDelete(); }}
                       >
                         Confirm delete
                       </AlertDialogAction>
-                    </AlertDialogFooter>
+                    </div>
                   </AlertDialogContent>
                 </AlertDialog>
               </section>
