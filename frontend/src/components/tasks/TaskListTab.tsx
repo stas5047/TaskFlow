@@ -80,56 +80,55 @@ function TaskListTab({ projectId }: TaskListTabProps) {
       <section>
         <div className="controls-row">
           <div className="controls-left">
-            <span className="filter-label">Assignee:</span>
-            <Select
-              value={filterValue}
-              onValueChange={(value) => {
-                if (value === '__all__') setFilterAssignee(null);
-                else if (value === '__unassigned__') setFilterAssignee('unassigned');
-                else setFilterAssignee(value);
-              }}
-            >
-              <SelectTrigger className="w-[14rem]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="__all__">All</SelectItem>
-                <SelectItem value="__unassigned__">Unassigned</SelectItem>
-                {members.map((member) => (
-                  <SelectItem key={member.id} value={member.id}>
-                    {member.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="controls-right">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="gap-2">
-                  Sort
-                  <ChevronDown className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setSortBy('priority')}>
-                  <Check className={cn('h-4 w-4 mr-2', sortBy === 'priority' ? 'opacity-100' : 'opacity-0')} />
-                  Priority Score
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setSortBy('deadline')}>
-                  <Check className={cn('h-4 w-4 mr-2', sortBy === 'deadline' ? 'opacity-100' : 'opacity-0')} />
-                  Deadline
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setSortBy('assignee')}>
-                  <Check className={cn('h-4 w-4 mr-2', sortBy === 'assignee' ? 'opacity-100' : 'opacity-0')} />
-                  Assignee
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            {role === 'owner' ? (
-              <Button onClick={() => setShowCreateDialog(true)}>New task</Button>
-            ) : null}
-          </div>
+          <span className="filter-label">Assignee</span>
+          <Select
+            value={filterValue}
+            onValueChange={(value) => {
+              if (value === '__all__') setFilterAssignee(null);
+              else if (value === '__unassigned__') setFilterAssignee('unassigned');
+              else setFilterAssignee(value);
+            }}
+          >
+            <SelectTrigger className="w-[14rem]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">All</SelectItem>
+              <SelectItem value="__unassigned__">Unassigned</SelectItem>
+              {members.map((member) => (
+                <SelectItem key={member.id} value={member.id}>
+                  {member.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <span className="filter-label">Sort by</span>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="gap-2 border-border">
+                {sortBy === 'priority' ? 'Priority Score' : sortBy === 'deadline' ? 'Deadline' : 'Assignee'}
+                <ChevronDown className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+            <DropdownMenuItem onClick={() => setSortBy('priority')}>
+              Priority Score
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setSortBy('deadline')}>
+              Deadline
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setSortBy('assignee')}>
+              Assignee
+            </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+        <div className="controls-right">
+          {role === 'owner' ? (
+            <Button onClick={() => setShowCreateDialog(true)}>+ New task</Button>
+          ) : null}
+        </div>
         </div>
 
         <div className="task-table-wrap">
@@ -180,13 +179,13 @@ function TaskListTab({ projectId }: TaskListTabProps) {
                     <TableCell className="task-score-cell">{task.priorityScore.toFixed(2)}</TableCell>
                     {role === 'owner' ? (
                       <TableCell className="task-actions-cell">
-                        <Button variant="ghost" size="icon" aria-label="Edit task" onClick={() => setEditingTask(task)}>
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" aria-label="Delete task" onClick={() => setDeletingTask(task)}>
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </TableCell>
+                      <Button variant="ghost" size="icon" className="border-0" aria-label="Edit task" onClick={() => setEditingTask(task)}>
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="border-0" aria-label="Delete task" onClick={() => setDeletingTask(task)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
                     ) : null}
                   </TableRow>
                 );

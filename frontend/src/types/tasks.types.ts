@@ -1,9 +1,9 @@
 export type TaskStatus = 'todo' | 'in_progress' | 'done';
 
 export const TASK_STATUS_OPTIONS: { value: TaskStatus; label: string; cssClass: string }[] = [
-  { value: 'todo', label: 'To Do', cssClass: '' },
-  { value: 'in_progress', label: 'In Progress', cssClass: 'status-in-progress' },
-  { value: 'done', label: 'Done', cssClass: 'status-done' },
+  { value: 'todo', label: 'To Do', cssClass: 'status-badge--todo' },
+  { value: 'in_progress', label: 'In Progress', cssClass: 'status-badge--in-progress' },
+  { value: 'done', label: 'Done', cssClass: 'status-badge--done' },
 ];
 
 export interface AssigneeDto {
