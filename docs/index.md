@@ -32,6 +32,7 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [backend/src/auth/auth.module.ts](../backend/src/auth/auth.module.ts) | Auth module wiring: `AuthService`, `TokenService`, `JwtStrategy`, `AuthController`, `JwtModule`, `PassportModule` |
 | [backend/src/auth/auth.controller.ts](../backend/src/auth/auth.controller.ts) | Auth endpoints: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout` |
 | [backend/src/auth/auth.service.ts](../backend/src/auth/auth.service.ts) | Auth orchestration for register, login, refresh rotation, logout |
+| [backend/src/auth/auth.service.spec.ts](../backend/src/auth/auth.service.spec.ts) | Unit tests for `AuthService` register/login/refresh/logout flows with mocked dependencies |
 | [backend/src/auth/token.service.ts](../backend/src/auth/token.service.ts) | JWT pair generation, refresh token verify/revoke |
 | [backend/src/auth/strategies/jwt.strategy.ts](../backend/src/auth/strategies/jwt.strategy.ts) | Passport JWT strategy mapping access token payload to `req.user` |
 | [backend/src/auth/dto/register.dto.ts](../backend/src/auth/dto/register.dto.ts) | Register request DTO with validators and Swagger metadata |
@@ -62,6 +63,7 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [backend/src/projects/enums/project-member-role.enum.ts](../backend/src/projects/enums/project-member-role.enum.ts) | `ProjectMemberRole` enum: `owner` / `member` |
 | [backend/src/priority/priority.module.ts](../backend/src/priority/priority.module.ts) | Priority feature module wiring (`PriorityService`, repositories for `Task` and `Project`) |
 | [backend/src/priority/priority.service.ts](../backend/src/priority/priority.service.ts) | Priority score calculator and project-wide synchronous recalculation |
+| [backend/src/priority/priority.service.spec.ts](../backend/src/priority/priority.service.spec.ts) | Unit tests for priority formula branches and project recalculation behavior |
 | [backend/src/tasks/tasks.module.ts](../backend/src/tasks/tasks.module.ts) | Tasks feature module wiring (`TasksService`, `TasksController`, `ProjectRoleGuard`, repositories for `Task`, `TaskDependency`, `Project`, `ProjectMember`) |
 | [backend/src/tasks/tasks.controller.ts](../backend/src/tasks/tasks.controller.ts) | Task endpoints: `GET/POST /projects/:id/tasks`, `GET/PATCH/DELETE /projects/:id/tasks/:taskId`, `PATCH /projects/:id/tasks/:taskId/status` |
 | [backend/src/tasks/tasks.service.ts](../backend/src/tasks/tasks.service.ts) | Task business logic: membership check, CRUD, dependency validation/replacement, status update, priority recalculation |
@@ -73,6 +75,7 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [backend/src/tasks/entities/task-dependency.entity.ts](../backend/src/tasks/entities/task-dependency.entity.ts) | `task_dependencies` table entity (composite PK) |
 | [backend/src/tasks/enums/task-status.enum.ts](../backend/src/tasks/enums/task-status.enum.ts) | `TaskStatus` enum: `todo` / `in_progress` / `done` |
 | [backend/src/migrations/1776771872800-InitialSchema.ts](../backend/src/migrations/1776771872800-InitialSchema.ts) | Initial DB migration - creates all 6 tables, 2 enums, uuid-ossp extension |
+| [backend/src/seeds/seed.ts](../backend/src/seeds/seed.ts) | Standalone TypeORM seed script for demo users/projects/tasks/dependencies with priority recalculation |
 | [backend/data-source.ts](../backend/data-source.ts) | TypeORM CLI DataSource config (used by `migration:*` scripts) |
 | [backend/tsconfig.migrations.json](../backend/tsconfig.migrations.json) | TypeScript config override for TypeORM CLI (CommonJS output) |
 | [backend/Dockerfile](../backend/Dockerfile) | Backend dev container image definition |

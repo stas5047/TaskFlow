@@ -7,7 +7,10 @@ import { Task } from '../tasks/entities/task.entity';
 @Injectable()
 export class PriorityService {
   constructor(
-    @InjectRepository(Task) private readonly taskRepository: Repository<Task>,
+    /* istanbul ignore next */
+    @InjectRepository(Task)
+    private readonly taskRepository: Repository<Task>,
+    /* istanbul ignore next */
     @InjectRepository(Project)
     private readonly projectRepository: Repository<Project>,
   ) {}

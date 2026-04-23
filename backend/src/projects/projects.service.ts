@@ -100,6 +100,7 @@ export class ProjectsService {
     });
 
     if (!member) {
+      // TODO(phase-followup): Align with AGENTS.md @role/security-analyst rule (non-members should receive 403, not 404).
       throw new NotFoundException('Project not found');
     }
 

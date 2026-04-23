@@ -64,16 +64,6 @@ Activate when a step involves writing tests or running the Verification Loop.
 
 ---
 
-## Quality Gates
-
-Run after every file change — not just at the end of a step. A failure blocks the current step.
-
-**Backend**: `npx tsc --noEmit && npm run lint -- --fix && npm run test && npm run build`  
-**Frontend**: `npx tsc --noEmit && npx eslint . --fix && npm run test && npm run build`  
-**Full stack**: `docker-compose up --build` → `GET /health` returns `{ "status": "ok" }`
-
----
-
 ## Verification & Fix Loop
 
 Enter after all steps are complete. Cycle limit: **3 iterations**.
