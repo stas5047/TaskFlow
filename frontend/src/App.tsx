@@ -2,6 +2,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import ProtectedRoute from '@/components/layout/ProtectedRoute';
+import { Toaster } from '@/components/ui/sonner';
 import LoginPage from '@/pages/LoginPage';
 import ProjectDetailPage from '@/pages/ProjectDetailPage';
 import ProjectsPage from '@/pages/ProjectsPage';
@@ -91,6 +92,7 @@ function AppRoutes() {
 function App() {
   return (
     <BrowserRouter>
+      <Toaster />
       <AppRoutes />
     </BrowserRouter>
   );

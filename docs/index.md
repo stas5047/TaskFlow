@@ -95,6 +95,8 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [frontend/src/components/ui/dropdown-menu.tsx](../frontend/src/components/ui/dropdown-menu.tsx) | shadcn/ui dropdown menu primitives (generated) |
 | [frontend/src/components/ui/popover.tsx](../frontend/src/components/ui/popover.tsx) | shadcn/ui popover primitives (generated) |
 | [frontend/src/components/ui/select.tsx](../frontend/src/components/ui/select.tsx) | shadcn/ui select primitives (generated) |
+| [frontend/src/components/ui/skeleton.tsx](../frontend/src/components/ui/skeleton.tsx) | shadcn/ui skeleton primitive used for page loading placeholders |
+| [frontend/src/components/ui/sonner.tsx](../frontend/src/components/ui/sonner.tsx) | shadcn/ui sonner wrapper exporting global toaster component |
 | [frontend/src/components/ui/table.tsx](../frontend/src/components/ui/table.tsx) | shadcn/ui table primitives (generated) |
 | [frontend/src/components/ui/tooltip.tsx](../frontend/src/components/ui/tooltip.tsx) | shadcn/ui tooltip primitives (generated) |
 | [frontend/src/components/projects/CreateProjectDialog.tsx](../frontend/src/components/projects/CreateProjectDialog.tsx) | New project dialog with prototype-aligned copy/styling, zod/react-hook-form validation, and API submit |
@@ -129,7 +131,11 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [frontend/src/types/axios.d.ts](../frontend/src/types/axios.d.ts) | Axios module augmentation for `_retry` interceptor flag |
 | [frontend/src/lib/utils.ts](../frontend/src/lib/utils.ts) | `cn()` utility for conditional Tailwind class merging (shadcn) |
 | [frontend/src/tests/setup.ts](../frontend/src/tests/setup.ts) | Vitest setup (`jest-dom` matchers and RTL cleanup hook) |
+| [frontend/src/tests/LoginPage.test.tsx](../frontend/src/tests/LoginPage.test.tsx) | RTL tests for login validation, submit payload, and server error rendering |
 | [frontend/src/tests/ProjectSettingsPage.weights.test.tsx](../frontend/src/tests/ProjectSettingsPage.weights.test.tsx) | RTL coverage for weights form validation, submit payload, and success state |
+| [frontend/src/tests/ProjectsPage.test.tsx](../frontend/src/tests/ProjectsPage.test.tsx) | RTL tests for loading skeleton state, project card rendering, and empty state copy |
+| [frontend/src/tests/TaskListTab.test.tsx](../frontend/src/tests/TaskListTab.test.tsx) | RTL tests for table rendering, priority sorting, and assignee filtering |
+| [frontend/src/tests/TaskFormDialog.test.tsx](../frontend/src/tests/TaskFormDialog.test.tsx) | RTL tests for task form validation, criticality default, and create payload |
 | [frontend/vite.config.ts](../frontend/vite.config.ts) | Vite config - `@` alias, Vitest jsdom environment, and test setup file wiring |
 | [frontend/Dockerfile](../frontend/Dockerfile) | Frontend dev container image definition |
 | [docker-compose.yml](../docker-compose.yml) | Orchestrates backend + frontend + PostgreSQL services |

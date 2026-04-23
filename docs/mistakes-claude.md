@@ -20,3 +20,8 @@ Cross-check every permission-related step. Flag violations as ⚠️ CONFLICT in
 **Phase:** implementation (found by Codex)
 **What happened:** plan/design implied deleting seed users by email would cascade all related records. Actual schema has `projects.owner_id` with `ON DELETE RESTRICT`, so user delete cannot clean owned projects directly.
 **How to avoid:** During planning, validate idempotency flow against migration FKs. For this schema, delete owned projects first (or reassign owners), then delete users.
+
+### [2026-04-23] Coverage gate planned without required Vitest provider package
+**Phase:** implementation (found by Codex)
+**What happened:** plan required `npm run test -- --coverage`, but frontend devDependencies did not include `@vitest/coverage-v8`. Gate failed with `MISSING DEPENDENCY  Cannot find dependency '@vitest/coverage-v8'` until package was installed.
+**How to avoid:** During planning, verify coverage provider dependency exists before adding coverage gate command, or include explicit install step in plan.

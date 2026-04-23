@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { toast } from 'sonner';
 
 import Navbar from '@/components/layout/Navbar';
 import CreateProjectDialog from '@/components/projects/CreateProjectDialog';
 import JoinProjectDialog from '@/components/projects/JoinProjectDialog';
 import ProjectCard from '@/components/projects/ProjectCard';
+import { Skeleton } from '@/components/ui/skeleton';
 import * as projectsService from '@/services/projects.service';
 import { useProjectsStore } from '@/store/projects.store';
 import type { ProjectDetailDto } from '@/types/projects.types';
@@ -38,20 +40,18 @@ function ProjectsPage() {
   const addProject = useProjectsStore((state) => state.addProject);
 
   const [isLoading, setIsLoading] = useState(true);
-  const [serverError, setServerError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [showJoin, setShowJoin] = useState(false);
 
   useEffect(() => {
     const fetchProjects = async (): Promise<void> => {
-      setServerError(null);
       setIsLoading(true);
 
       try {
         const result = await projectsService.getAll();
         setProjects(result);
       } catch (error) {
-        setServerError(extractErrorMessage(error));
+        toast.error(extractErrorMessage(error));
       } finally {
         setIsLoading(false);
       }
@@ -90,24 +90,17 @@ function ProjectsPage() {
           </header>
 
           {isLoading ? (
-            <div className="loading-layout" aria-busy="true" aria-label="Loading projects">
-              <div className="spinner" role="img" aria-label="Loading spinner" />
-              <p className="loading-text">Loading projects...</p>
+            <div className="projects-grid" aria-busy="true" aria-label="Loading projects">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="project-card-skeleton">
+                  <Skeleton className="h-6 w-3/4 mb-2" />
+                  <Skeleton className="h-4 w-1/2" />
+                </div>
+              ))}
             </div>
           ) : null}
 
-          {!isLoading ? (
-            <div className={`server-error${serverError ? ' visible' : ''}`} role="alert">
-              <svg className="server-error-icon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5" />
-                <path d="M8 4.5v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                <circle cx="8" cy="11" r="0.75" fill="currentColor" />
-              </svg>
-              <span>{serverError}</span>
-            </div>
-          ) : null}
-
-          {!isLoading && !serverError && projects.length > 0 ? (
+          {!isLoading && projects.length > 0 ? (
             <div className="projects-grid">
               {projects.map((project) => (
                 <ProjectCard key={project.id} project={project} />
@@ -115,8 +108,8 @@ function ProjectsPage() {
             </div>
           ) : null}
 
-          {!isLoading && !serverError && projects.length === 0 ? (
-            <p className="projects-empty">No projects yet. Create one or join an existing project.</p>
+          {!isLoading && projects.length === 0 ? (
+            <p className="projects-empty">Create your first project.</p>
           ) : null}
         </div>
       </div>

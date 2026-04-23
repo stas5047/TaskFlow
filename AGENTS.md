@@ -66,7 +66,7 @@ Activate when a step involves writing tests or running the Verification Loop.
 
 ## Verification & Fix Loop
 
-Enter after all steps are complete. Cycle limit: **3 iterations**.
+Enter after all steps are complete. Cycle limit: **5 iterations**.
 
 Each iteration:
 

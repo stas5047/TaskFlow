@@ -32,16 +32,16 @@ Let's implement tasks from @docs/ROADMAP.md (Phase N).
 Use the Agentic Workflow from @CLAUDE.md. Output only to .context/ files, no code changes.
 ```
 
-### Phase 1 — Research (`@agents/researcher`)
+### Phase 1 — Research 
 Crawl the repo. Identify relevant files, entities, and existing logic.
 Output facts only — no proposals. Save to `.context/research.md`.
 
-### Phase 2 — Design (`@agents/architect`)
+### Phase 2 — Design 
 Define the architectural contract: API changes, DB schema, business logic flow.
 Document decisions with ADRs. **Await user approval before Phase 3.**
 Save to `.context/design.md`.
 
-### Phase 3 — Planning (`@agents/planner`)
+### Phase 3 — Planning 
 Decompose the approved design into ordered, atomic, verifiable steps.
 Assign each step to the appropriate Codex agent role (defined in `AGENTS.md`).
 Save to `.context/plan.md`.

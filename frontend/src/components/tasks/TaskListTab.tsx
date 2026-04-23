@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Check, ChevronDown, Pencil, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 
 import DeleteTaskDialog from '@/components/tasks/DeleteTaskDialog';
 import TaskFormDialog from '@/components/tasks/TaskFormDialog';
@@ -30,7 +31,6 @@ function TaskListTab({ projectId }: TaskListTabProps) {
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [editingTask, setEditingTask] = useState<TaskResponse | null>(null);
   const [deletingTask, setDeletingTask] = useState<TaskResponse | null>(null);
-  const [refreshError, setRefreshError] = useState<string | null>(null);
 
   const role = currentProject?.role;
   const members = currentProject?.members ?? [];
@@ -60,19 +60,17 @@ function TaskListTab({ projectId }: TaskListTabProps) {
   }, [filterAssigneeId, sortBy, tasks]);
 
   function handleTaskSaved(): void {
-    setRefreshError(null);
     void tasksService
       .getAll(projectId)
       .then((result) => setTasks(result))
-      .catch(() => setRefreshError('Could not refresh tasks. Please reload.'));
+      .catch(() => toast.error('Could not refresh tasks. Please reload.'));
   }
 
   function handleTaskDeleted(): void {
-    setRefreshError(null);
     void tasksService
       .getAll(projectId)
       .then((result) => setTasks(result))
-      .catch(() => setRefreshError('Could not refresh tasks. Please reload.'));
+      .catch(() => toast.error('Could not refresh tasks. Please reload.'));
   }
 
   const filterValue = filterAssigneeId === null ? '__all__' : filterAssigneeId === 'unassigned' ? '__unassigned__' : filterAssigneeId;
@@ -193,12 +191,8 @@ function TaskListTab({ projectId }: TaskListTabProps) {
           </Table>
 
           {visibleTasks.length === 0 ? (
-            <p className="table-empty">{role === 'owner' ? 'No tasks yet. Create the first one.' : 'No tasks in this project.'}</p>
+            <p className="table-empty">No tasks in this project.</p>
           ) : null}
-        </div>
-
-        <div className={`server-error${refreshError ? ' visible' : ''}`} role="alert">
-          <span>{refreshError}</span>
         </div>
 
         <TaskFormDialog

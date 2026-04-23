@@ -1339,6 +1339,21 @@
   }
 }
 
+@media (max-width: 640px) {
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .controls-row {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .task-table-wrap {
+    overflow-x: auto;
+  }
+}
+
 /* -- Kanban Board -- */
 .kanban-board {
   padding-top: 0.25rem;

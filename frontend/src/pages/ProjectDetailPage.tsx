@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
 
 import Navbar from '@/components/layout/Navbar';
 import TaskBoardTab from '@/components/tasks/TaskBoardTab';
 import TaskListTab from '@/components/tasks/TaskListTab';
+import { Skeleton } from '@/components/ui/skeleton';
 import * as projectsService from '@/services/projects.service';
 import * as tasksService from '@/services/tasks.service';
 import { useProjectsStore } from '@/store/projects.store';
@@ -28,7 +30,6 @@ function ProjectDetailPage() {
   const setTasks = useTasksStore((state) => state.setTasks);
 
   const [isLoading, setIsLoading] = useState(true);
-  const [serverError, setServerError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'list' | 'board'>('list');
 
   useEffect(() => {
@@ -39,13 +40,12 @@ function ProjectDetailPage() {
 
     const loadProject = async (): Promise<void> => {
       setIsLoading(true);
-      setServerError(null);
       try {
         const [project, tasks] = await Promise.all([projectsService.getOne(id), tasksService.getAll(id)]);
         setCurrentProject(project);
         setTasks(tasks);
       } catch (error) {
-        setServerError(extractErrorMessage(error));
+        toast.error(extractErrorMessage(error));
       } finally {
         setIsLoading(false);
       }
@@ -65,19 +65,15 @@ function ProjectDetailPage() {
       <div className="project-detail-page">
         <div className="project-detail-content">
           {isLoading ? (
-            <div className="loading-layout" aria-busy="true" aria-label="Loading project">
-              <div className="spinner" role="img" aria-label="Loading spinner" />
-              <p className="loading-text">Loading project...</p>
+            <div aria-busy="true" aria-label="Loading project">
+              <Skeleton className="h-8 w-1/3 mb-4" />
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-10 w-full mb-2" />
+              ))}
             </div>
           ) : null}
 
-          {!isLoading ? (
-            <div className={`server-error${serverError ? ' visible' : ''}`} role="alert">
-              <span>{serverError}</span>
-            </div>
-          ) : null}
-
-          {!isLoading && !serverError && currentProject ? (
+          {!isLoading && currentProject ? (
             <>
               <header className="detail-header">
                 <h1 className="detail-title">{currentProject.title}</h1>
