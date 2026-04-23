@@ -3,7 +3,7 @@ import {
   DndContext,
   KeyboardSensor,
   PointerSensor,
-  closestCenter,
+  rectIntersection,
   type DragEndEvent,
   useSensor,
   useSensors,
@@ -12,6 +12,7 @@ import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 
 import KanbanColumn from '@/components/tasks/KanbanColumn';
 import * as tasksService from '@/services/tasks.service';
+import { useAuthStore } from '@/store/auth.store';
 import { useProjectsStore } from '@/store/projects.store';
 import { useTasksStore } from '@/store/tasks.store';
 import { TASK_STATUS_OPTIONS, type TaskStatus } from '@/types/tasks.types';
@@ -24,6 +25,7 @@ function TaskBoardTab({ projectId }: TaskBoardTabProps) {
   const tasks = useTasksStore((state) => state.tasks);
   const updateTask = useTasksStore((state) => state.updateTask);
   const currentProject = useProjectsStore((state) => state.currentProject);
+  const currentUserId = useAuthStore((state) => state.user?.id ?? null);
   const [dragError, setDragError] = useState<string | null>(null);
 
   const isOwner = currentProject?.role === 'owner';
@@ -42,19 +44,23 @@ function TaskBoardTab({ projectId }: TaskBoardTabProps) {
   }, [tasks]);
 
   function handleDragEnd(event: DragEndEvent): void {
-    if (!isOwner) return;
-
     const { active, over } = event;
     if (!over) return;
 
     const taskId = String(active.id);
     const newStatusCandidate = String(over.id);
     const task = tasks.find((item) => item.id === taskId);
-    const statusOption = TASK_STATUS_OPTIONS.find((option) => option.value === newStatusCandidate);
-    if (!task || !statusOption) return;
-
-    const newStatus = statusOption.value as TaskStatus;
-    if (task.status === newStatus) return;
+    if (!task) return;
+    if (!isOwner && task.assignee?.id !== currentUserId) return;
+    let targetStatus = TASK_STATUS_OPTIONS.find((option) => option.value === newStatusCandidate)?.value as
+      | TaskStatus
+      | undefined;
+    if (!targetStatus) {
+      const overTask = tasks.find((item) => item.id === newStatusCandidate);
+      if (overTask) targetStatus = overTask.status;
+    }
+    if (!targetStatus || task.status === targetStatus) return;
+    const newStatus = targetStatus;
 
     const oldStatus = task.status;
     updateTask({ ...task, status: newStatus });
@@ -68,7 +74,7 @@ function TaskBoardTab({ projectId }: TaskBoardTabProps) {
 
   return (
     <section className="kanban-board">
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <DndContext sensors={sensors} collisionDetection={rectIntersection} onDragEnd={handleDragEnd}>
         <div className="kanban-board__columns">
           {tasksByStatus.map(({ value, label, tasks: statusTasks }) => (
             <KanbanColumn
@@ -78,6 +84,7 @@ function TaskBoardTab({ projectId }: TaskBoardTabProps) {
               tasks={statusTasks}
               projectId={projectId}
               isOwner={isOwner}
+              currentUserId={currentUserId}
               members={members}
               allTasks={tasks}
             />

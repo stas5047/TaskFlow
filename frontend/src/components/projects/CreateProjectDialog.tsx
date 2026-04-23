@@ -70,7 +70,7 @@ function CreateProjectDialog({ open, onOpenChange, onSuccess }: CreateProjectDia
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="create-project-dialog">
+      <DialogContent className="create-project-dialog" onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="create-project-dialog-title">New project</DialogTitle>
           <DialogDescription className="create-project-dialog-desc">
@@ -85,7 +85,7 @@ function CreateProjectDialog({ open, onOpenChange, onSuccess }: CreateProjectDia
               name="title"
               render={({ field }) => (
                 <FormItem className="create-project-form-item">
-                  <FormLabel className="create-project-form-label">Title</FormLabel>
+                  <FormLabel className="create-project-form-label form-label">Title</FormLabel>
                   <FormControl>
                     <Input className="create-project-form-input" placeholder="e.g. Website Redesign" {...field} />
                   </FormControl>
@@ -99,7 +99,7 @@ function CreateProjectDialog({ open, onOpenChange, onSuccess }: CreateProjectDia
               name="description"
               render={({ field }) => (
                 <FormItem className="create-project-form-item">
-                  <FormLabel className="create-project-form-label">
+                  <FormLabel className="create-project-form-label form-label">
                     Description <span className="form-label-optional">(optional)</span>
                   </FormLabel>
                   <FormControl>

@@ -190,8 +190,8 @@ function ProjectSettingsPage() {
         <div className="settings-content">
           <header className="settings-header">
             <h1 className="settings-title">Project Settings</h1>
-            <Link className="settings-back-link" to="/projects">
-              &larr; Back to projects
+            <Link className="settings-back-link" to={`/projects/${id ?? ''}`}>
+              &larr; Back to project
             </Link>
           </header>
 
@@ -243,8 +243,8 @@ function ProjectSettingsPage() {
                 </p>
 
                 <form onSubmit={handleSubmit(handleWeightsSave)} noValidate>
-                  <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <div className="space-y-1.5">
+                  <div className="weights-grid">
+                    <div className="weights-field">
                       <Label htmlFor="weight-urgency">W1 - Urgency</Label>
                       <Controller
                         name="urgency"
@@ -269,7 +269,7 @@ function ProjectSettingsPage() {
                       />
                     </div>
 
-                    <div className="space-y-1.5">
+                    <div className="weights-field">
                       <Label htmlFor="weight-criticality">W2 - Criticality</Label>
                       <Controller
                         name="criticality"
@@ -294,7 +294,7 @@ function ProjectSettingsPage() {
                       />
                     </div>
 
-                    <div className="space-y-1.5">
+                    <div className="weights-field">
                       <Label htmlFor="weight-dependencies">W3 - Dependencies</Label>
                       <Controller
                         name="dependencies"
@@ -320,7 +320,10 @@ function ProjectSettingsPage() {
                     </div>
                   </div>
 
-                  <p className={`mb-2 text-xs font-medium ${sumIsValid ? 'text-muted-foreground' : 'text-destructive'}`}>
+                  <p
+                    className="weights-sum-display"
+                    style={{ color: sumIsValid ? 'var(--muted-foreground)' : 'var(--destructive)' }}
+                  >
                     {`Sum: ${liveSum.toFixed(3)}${!sumIsValid ? ' - must equal 1.0' : ''}`}
                   </p>
 
@@ -328,14 +331,7 @@ function ProjectSettingsPage() {
                     <span>{weightsServerError}</span>
                   </div>
 
-                  <div
-                    className={`mt-3 rounded-md border px-3 py-2 text-xs transition-opacity ${
-                      weightsSuccess
-                        ? 'border-border bg-muted text-foreground opacity-100'
-                        : 'pointer-events-none max-h-0 overflow-hidden border-transparent p-0 opacity-0'
-                    }`}
-                    role="status"
-                  >
+                  <div className={`settings-success${weightsSuccess ? ' visible' : ''}`} role="status">
                     Weights updated. Priority scores recalculated.
                   </div>
 
@@ -358,7 +354,7 @@ function ProjectSettingsPage() {
 
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button type="button" variant="destructive">
+                    <Button type="button" variant="destructive" className="settings-delete-btn">
                       Delete project
                     </Button>
                   </AlertDialogTrigger>

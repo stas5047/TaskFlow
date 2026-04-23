@@ -113,15 +113,15 @@ function TaskListTab({ projectId }: TaskListTabProps) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={() => setSortBy('priority')}>
-                  <Check className={cn('h-4 w-4', sortBy === 'priority' ? 'opacity-100' : 'opacity-0')} />
+                  <Check className={cn('h-4 w-4 mr-2', sortBy === 'priority' ? 'opacity-100' : 'opacity-0')} />
                   Priority Score
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setSortBy('deadline')}>
-                  <Check className={cn('h-4 w-4', sortBy === 'deadline' ? 'opacity-100' : 'opacity-0')} />
+                  <Check className={cn('h-4 w-4 mr-2', sortBy === 'deadline' ? 'opacity-100' : 'opacity-0')} />
                   Deadline
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setSortBy('assignee')}>
-                  <Check className={cn('h-4 w-4', sortBy === 'assignee' ? 'opacity-100' : 'opacity-0')} />
+                  <Check className={cn('h-4 w-4 mr-2', sortBy === 'assignee' ? 'opacity-100' : 'opacity-0')} />
                   Assignee
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -147,7 +147,7 @@ function TaskListTab({ projectId }: TaskListTabProps) {
             </TableHeader>
             <TableBody>
               {visibleTasks.map((task) => {
-                const statusLabel = TASK_STATUS_OPTIONS.find((option) => option.value === task.status)?.label ?? task.status;
+                const statusOpt = TASK_STATUS_OPTIONS.find((option) => option.value === task.status);
                 const criticality = CRITICALITY_OPTIONS.find((option) => option.value === task.criticality) ?? CRITICALITY_OPTIONS[0];
                 const isPastDue = task.deadline !== null && new Date(task.deadline) < new Date() && task.status !== 'done';
 
@@ -165,13 +165,17 @@ function TaskListTab({ projectId }: TaskListTabProps) {
                         task.title
                       )}
                     </TableCell>
-                    <TableCell>{statusLabel}</TableCell>
+                    <TableCell>
+                      <span className={cn('status-badge', statusOpt?.cssClass ?? '')}>
+                        {statusOpt?.label ?? task.status}
+                      </span>
+                    </TableCell>
                     <TableCell className="task-assignee-cell">{task.assignee?.name ?? '—'}</TableCell>
                     <TableCell className={cn('task-deadline-cell', isPastDue ? 'past-due' : '')}>
                       {task.deadline ? new Date(task.deadline).toLocaleDateString() : '—'}
                     </TableCell>
                     <TableCell>
-                      <span className={cn('text-xs font-medium px-2 py-0.5 rounded', criticality.cssClass)}>{criticality.label}</span>
+                      <span className={cn('kanban-card__criticality', criticality.cssClass)}>{criticality.label}</span>
                     </TableCell>
                     <TableCell className="task-score-cell">{task.priorityScore.toFixed(2)}</TableCell>
                     {role === 'owner' ? (

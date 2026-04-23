@@ -6,5 +6,7 @@ COPY package*.json ./
 RUN npm install
 
 COPY . .
+COPY docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
 
-CMD ["npm", "run", "start:dev"]
+CMD ["/docker-entrypoint.sh"]

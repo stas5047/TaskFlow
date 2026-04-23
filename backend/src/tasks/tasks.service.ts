@@ -8,6 +8,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 import { PriorityService } from '../priority/priority.service';
 import { ProjectMember } from '../projects/entities/project-member.entity';
+import { ProjectMemberRole } from '../projects/enums/project-member-role.enum';
 import { Project } from '../projects/entities/project.entity';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { TaskResponseDto } from './dto/task-response.dto';
@@ -145,19 +146,31 @@ export class TasksService {
     dto: UpdateTaskStatusDto,
   ): Promise<TaskResponseDto> {
     await this.verifyMembership(projectId, userId);
-    await this.loadTask(projectId, taskId);
+    const task = await this.loadTask(projectId, taskId);
+
+    const member = await this.memberRepository.findOne({
+      where: { projectId, userId },
+    });
+
+    if (!member) {
+      throw new ForbiddenException('Access denied');
+    }
+
+    if (member.role !== ProjectMemberRole.OWNER && task.assigneeId !== userId) {
+      throw new ForbiddenException('Access denied');
+    }
 
     await this.dataSource.transaction(async (manager) => {
-      const task = await manager.getRepository(Task).findOne({
+      const taskToUpdate = await manager.getRepository(Task).findOne({
         where: { id: taskId, projectId },
       });
 
-      if (!task) {
+      if (!taskToUpdate) {
         throw new NotFoundException('Task not found');
       }
 
-      task.status = dto.status;
-      await manager.getRepository(Task).save(task);
+      taskToUpdate.status = dto.status;
+      await manager.getRepository(Task).save(taskToUpdate);
     });
 
     await this.priorityService.recalculateForProject(projectId);

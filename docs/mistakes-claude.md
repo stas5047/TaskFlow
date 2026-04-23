@@ -25,3 +25,18 @@ Cross-check every permission-related step. Flag violations as ⚠️ CONFLICT in
 **Phase:** implementation (found by Codex)
 **What happened:** plan required `npm run test -- --coverage`, but frontend devDependencies did not include `@vitest/coverage-v8`. Gate failed with `MISSING DEPENDENCY  Cannot find dependency '@vitest/coverage-v8'` until package was installed.
 **How to avoid:** During planning, verify coverage provider dependency exists before adding coverage gate command, or include explicit install step in plan.
+
+### [2026-04-23] CSS hide rule masked Shadcn built-in X button
+**Phase:** planning / research
+**What happened:** A previous CSS rule `.create-project-dialog > button { display: none }` was added to suppress an unwanted button but it silently also hid Shadcn's auto-rendered close (X) button inside DialogContent. The bug was invisible until browser verification.
+**How to avoid:** When writing CSS rules that target generic selectors like `> button` on a Shadcn component, always check whether that selector also matches Shadcn's built-in interactive elements (close button, trigger, etc.).
+
+### [2026-04-23] Phase items already implemented not detected without source-reading
+**Phase:** research
+**What happened:** Phase.md listed 7 items. Of those, 5 were already fully implemented by a prior Codex run. Without reading the actual source files, Claude would have produced a plan that re-implements done work, wasting Codex cycles.
+**How to avoid:** Always read all referenced source files during Phase 1 research before writing the plan. Cross-check each phase item against current code, not just the phase spec.
+
+### [2026-04-23] Design import path for `ProjectMemberRole` incorrect for `tasks.service.ts`
+**Phase:** implementation (found by Codex)
+**What happened:** `.context/design.md` specified import path `../../projects/enums/project-member-role.enum` for `backend/src/tasks/tasks.service.ts`. Correct relative path from that file is `../projects/enums/project-member-role.enum`.
+**How to avoid:** In planning/design phase, validate every proposed import path against real file location before finalizing snippets.

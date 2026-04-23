@@ -12,11 +12,12 @@ export interface KanbanColumnProps {
   tasks: TaskResponse[];
   projectId: string;
   isOwner: boolean;
+  currentUserId: string | null;
   members: ProjectMemberSummary[];
   allTasks: TaskResponse[];
 }
 
-function KanbanColumn({ status, label, tasks, projectId, isOwner, members, allTasks }: KanbanColumnProps) {
+function KanbanColumn({ status, label, tasks, projectId, isOwner, currentUserId, members, allTasks }: KanbanColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
 
   return (
@@ -33,6 +34,7 @@ function KanbanColumn({ status, label, tasks, projectId, isOwner, members, allTa
               task={task}
               projectId={projectId}
               isOwner={isOwner}
+              currentUserId={currentUserId}
               members={members}
               tasks={allTasks}
             />

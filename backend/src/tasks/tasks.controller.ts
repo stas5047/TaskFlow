@@ -103,7 +103,7 @@ export class TasksController {
 
   @Patch(':id/tasks/:taskId/status')
   @UseGuards(JwtAuthGuard, ProjectRoleGuard)
-  @Roles(ProjectMemberRole.OWNER)
+  @Roles(ProjectMemberRole.OWNER, ProjectMemberRole.MEMBER)
   @ApiOkResponse({ type: TaskResponseDto })
   @ApiNotFoundResponse({ description: 'Task not found' })
   async updateStatus(

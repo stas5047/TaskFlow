@@ -46,13 +46,15 @@ interface DependencySelectProps {
   excludeTaskId?: string;
   selectedTaskIds: string[];
   onChange: (taskIds: string[]) => void;
+  disabled?: boolean;
 }
 
-function DependencySelect({ tasks, excludeTaskId, selectedTaskIds, onChange }: DependencySelectProps) {
+function DependencySelect({ tasks, excludeTaskId, selectedTaskIds, onChange, disabled = false }: DependencySelectProps) {
   const [open, setOpen] = useState(false);
   const options = useMemo(() => tasks.filter((task) => task.id !== excludeTaskId), [excludeTaskId, tasks]);
 
   function toggle(taskId: string): void {
+    if (disabled) return;
     const next = selectedTaskIds.includes(taskId)
       ? selectedTaskIds.filter((id) => id !== taskId)
       : [...selectedTaskIds, taskId];
@@ -62,7 +64,12 @@ function DependencySelect({ tasks, excludeTaskId, selectedTaskIds, onChange }: D
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button type="button" variant="outline" className="w-full justify-between">
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full justify-between h-[2.375rem] font-normal text-sm"
+          disabled={disabled}
+        >
           {selectedTaskIds.length > 0 ? `${selectedTaskIds.length} tasks selected` : 'Select dependencies...'}
           <ChevronDown className="h-4 w-4 opacity-50" />
         </Button>
@@ -95,9 +102,10 @@ export interface TaskFormDialogProps {
   tasks: TaskResponse[];
   editingTask: TaskResponse | null;
   onSuccess: () => void;
+  readOnly?: boolean;
 }
 
-function TaskFormDialog({ open, onOpenChange, projectId, members, tasks, editingTask, onSuccess }: TaskFormDialogProps) {
+function TaskFormDialog({ open, onOpenChange, projectId, members, tasks, editingTask, onSuccess, readOnly = false }: TaskFormDialogProps) {
   type TaskFormInput = z.input<typeof taskFormSchema>;
   const [serverError, setServerError] = useState<string | null>(null);
   const form = useForm<TaskFormInput, unknown, TaskFormValues>({
@@ -115,6 +123,7 @@ function TaskFormDialog({ open, onOpenChange, projectId, members, tasks, editing
   }
 
   async function onSubmit(values: TaskFormValues): Promise<void> {
+    if (readOnly) return;
     setServerError(null);
     const dto: UpdateTaskInput = {
       title: values.title,
@@ -140,44 +149,50 @@ function TaskFormDialog({ open, onOpenChange, projectId, members, tasks, editing
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="dialog task-form-dialog">
+      <DialogContent className="dialog task-form-dialog" onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
-          <DialogTitle className="dialog-title">{editingTask ? 'Edit task' : 'New task'}</DialogTitle>
+          <DialogTitle className="dialog-title">{readOnly ? 'Task details' : editingTask ? 'Edit task' : 'New task'}</DialogTitle>
           <DialogDescription className="dialog-desc">
-            {editingTask ? 'Update the task details.' : 'Fill in the details below to create a new task.'}
+            {readOnly
+              ? 'View task details.'
+              : editingTask
+                ? 'Update the task details.'
+                : 'Fill in the details below to create a new task.'}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
             <FormField control={form.control} name="title" render={({ field }) => (
-              <FormItem className="form-item"><FormLabel className="form-label">Title</FormLabel><FormControl><Input className="form-input" {...field} /></FormControl><FormMessage className="form-message" /></FormItem>
+              <FormItem className="form-item"><FormLabel className="form-label">Title</FormLabel><FormControl><Input className="form-input" disabled={readOnly} {...field} /></FormControl><FormMessage className="form-message" /></FormItem>
             )} />
             <FormField control={form.control} name="description" render={({ field }) => (
-              <FormItem className="form-item"><FormLabel className="form-label">Description <span className="optional">(optional)</span></FormLabel><FormControl><textarea className="form-textarea" value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} name={field.name} ref={field.ref} /></FormControl><FormMessage className="form-message" /></FormItem>
+              <FormItem className="form-item"><FormLabel className="form-label">Description <span className="optional">(optional)</span></FormLabel><FormControl><textarea className="form-textarea" value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} name={field.name} ref={field.ref} readOnly={readOnly} /></FormControl><FormMessage className="form-message" /></FormItem>
             )} />
             <div className="form-row">
               <FormField control={form.control} name="status" render={({ field }) => (
-                <FormItem className="form-item"><FormLabel className="form-label">Status</FormLabel><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger className="form-select-trigger"><SelectValue /></SelectTrigger></FormControl><SelectContent>{TASK_STATUS_OPTIONS.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent></Select><FormMessage className="form-message" /></FormItem>
+                <FormItem className="form-item"><FormLabel className="form-label">Status</FormLabel><Select onValueChange={field.onChange} value={field.value} disabled={readOnly}><FormControl><SelectTrigger className="form-select-trigger"><SelectValue /></SelectTrigger></FormControl><SelectContent>{TASK_STATUS_OPTIONS.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent></Select><FormMessage className="form-message" /></FormItem>
               )} />
               <FormField control={form.control} name="deadline" render={({ field }) => (
-                <FormItem className="form-item"><FormLabel className="form-label">Deadline <span className="optional">(optional)</span></FormLabel><FormControl><input type="date" className={cn('form-date')} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} name={field.name} ref={field.ref} /></FormControl><FormMessage className="form-message" /></FormItem>
+                <FormItem className="form-item"><FormLabel className="form-label">Deadline <span className="optional">(optional)</span></FormLabel><FormControl><input type="date" className={cn('form-date')} value={field.value ?? ''} onChange={field.onChange} onBlur={field.onBlur} name={field.name} ref={field.ref} disabled={readOnly} /></FormControl><FormMessage className="form-message" /></FormItem>
               )} />
             </div>
             <div className="form-row">
               <FormField control={form.control} name="assigneeId" render={({ field }) => (
-                <FormItem className="form-item"><FormLabel className="form-label">Assignee</FormLabel><Select onValueChange={field.onChange} value={field.value ?? '__unassigned__'}><FormControl><SelectTrigger className="form-select-trigger"><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="__unassigned__">Unassigned</SelectItem>{members.map((member) => <SelectItem key={member.id} value={member.id}>{member.name}</SelectItem>)}</SelectContent></Select><FormMessage className="form-message" /></FormItem>
+                <FormItem className="form-item"><FormLabel className="form-label">Assignee</FormLabel><Select onValueChange={field.onChange} value={field.value ?? '__unassigned__'} disabled={readOnly}><FormControl><SelectTrigger className="form-select-trigger"><SelectValue /></SelectTrigger></FormControl><SelectContent><SelectItem value="__unassigned__">Unassigned</SelectItem>{members.map((member) => <SelectItem key={member.id} value={member.id}>{member.name}</SelectItem>)}</SelectContent></Select><FormMessage className="form-message" /></FormItem>
               )} />
               <FormField control={form.control} name="criticality" render={({ field }) => (
-                <FormItem className="form-item"><FormLabel className="form-label">Criticality</FormLabel><Select value={String(field.value)} onValueChange={(value) => field.onChange(Number(value))}><FormControl><SelectTrigger className="form-select-trigger"><SelectValue /></SelectTrigger></FormControl><SelectContent>{CRITICALITY_OPTIONS.map((option) => <SelectItem key={option.value} value={String(option.value)}>{option.label}</SelectItem>)}</SelectContent></Select><FormMessage className="form-message" /></FormItem>
+                <FormItem className="form-item"><FormLabel className="form-label">Criticality</FormLabel><Select value={String(field.value)} onValueChange={(value) => field.onChange(Number(value))} disabled={readOnly}><FormControl><SelectTrigger className="form-select-trigger"><SelectValue /></SelectTrigger></FormControl><SelectContent>{CRITICALITY_OPTIONS.map((option) => <SelectItem key={option.value} value={String(option.value)}>{option.label}</SelectItem>)}</SelectContent></Select><FormMessage className="form-message" /></FormItem>
               )} />
             </div>
             <FormField control={form.control} name="dependsOnTaskIds" render={({ field }) => (
-              <FormItem className="form-item"><FormLabel className="form-label">Depends on <span className="optional">(optional)</span></FormLabel><FormControl><DependencySelect tasks={tasks} excludeTaskId={editingTask?.id} selectedTaskIds={field.value ?? []} onChange={field.onChange} /></FormControl><FormMessage className="form-message" /></FormItem>
+              <FormItem className="form-item"><FormLabel className="form-label">Depends on <span className="optional">(optional)</span></FormLabel><FormControl><DependencySelect tasks={tasks} excludeTaskId={editingTask?.id} selectedTaskIds={field.value ?? []} onChange={field.onChange} disabled={readOnly} /></FormControl><FormMessage className="form-message" /></FormItem>
             )} />
             <div className={`server-error-inline${serverError ? ' visible' : ''}`} role="alert"><span>{serverError}</span></div>
             <div className="form-footer">
-              <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>Cancel</Button>
-              <Button type="submit" disabled={form.formState.isSubmitting}>{editingTask ? 'Save changes' : 'Create task'}</Button>
+              <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>{readOnly ? 'Close' : 'Cancel'}</Button>
+              {!readOnly ? (
+                <Button type="submit" disabled={form.formState.isSubmitting}>{editingTask ? 'Save changes' : 'Create task'}</Button>
+              ) : null}
             </div>
           </form>
         </Form>

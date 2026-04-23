@@ -76,6 +76,9 @@ function ProjectDetailPage() {
           {!isLoading && currentProject ? (
             <>
               <header className="detail-header">
+                <Link to="/projects" className="settings-back-link">
+                  &larr; Back to projects
+                </Link>
                 <h1 className="detail-title">{currentProject.title}</h1>
                 {currentProject.role === 'owner' && id ? (
                   <Link to={`/projects/${id}/settings`} className="settings-link">

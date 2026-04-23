@@ -27,7 +27,7 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [backend/src/common/filters/http-exception.filter.ts](../backend/src/common/filters/http-exception.filter.ts) | Global HTTP exception response formatter |
 | [backend/src/common/guards/jwt-auth.guard.ts](../backend/src/common/guards/jwt-auth.guard.ts) | Shared JWT guard extending `AuthGuard('jwt')` |
 | [backend/src/common/decorators/roles.decorator.ts](../backend/src/common/decorators/roles.decorator.ts) | `@Roles()` decorator and `ROLES_KEY` metadata key for project role checks |
-| [backend/src/common/guards/project-role.guard.ts](../backend/src/common/guards/project-role.guard.ts) | Project membership/role guard (`404` for non-members, `403` for insufficient role) |
+| [backend/src/common/guards/project-role.guard.ts](../backend/src/common/guards/project-role.guard.ts) | Project membership/role guard (`403` for non-members and insufficient role) |
 | [backend/src/common/guards/project-role.guard.spec.ts](../backend/src/common/guards/project-role.guard.spec.ts) | Unit tests for `ProjectRoleGuard` behavior |
 | [backend/src/auth/auth.module.ts](../backend/src/auth/auth.module.ts) | Auth module wiring: `AuthService`, `TokenService`, `JwtStrategy`, `AuthController`, `JwtModule`, `PassportModule` |
 | [backend/src/auth/auth.controller.ts](../backend/src/auth/auth.controller.ts) | Auth endpoints: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout` |
@@ -65,8 +65,8 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [backend/src/priority/priority.service.ts](../backend/src/priority/priority.service.ts) | Priority score calculator and project-wide synchronous recalculation |
 | [backend/src/priority/priority.service.spec.ts](../backend/src/priority/priority.service.spec.ts) | Unit tests for priority formula branches and project recalculation behavior |
 | [backend/src/tasks/tasks.module.ts](../backend/src/tasks/tasks.module.ts) | Tasks feature module wiring (`TasksService`, `TasksController`, `ProjectRoleGuard`, repositories for `Task`, `TaskDependency`, `Project`, `ProjectMember`) |
-| [backend/src/tasks/tasks.controller.ts](../backend/src/tasks/tasks.controller.ts) | Task endpoints: `GET/POST /projects/:id/tasks`, `GET/PATCH/DELETE /projects/:id/tasks/:taskId`, `PATCH /projects/:id/tasks/:taskId/status` |
-| [backend/src/tasks/tasks.service.ts](../backend/src/tasks/tasks.service.ts) | Task business logic: membership check, CRUD, dependency validation/replacement, status update, priority recalculation |
+| [backend/src/tasks/tasks.controller.ts](../backend/src/tasks/tasks.controller.ts) | Task endpoints: `GET/POST /projects/:id/tasks`, `GET/PATCH/DELETE /projects/:id/tasks/:taskId`, `PATCH /projects/:id/tasks/:taskId/status` (OWNER or MEMBER) |
+| [backend/src/tasks/tasks.service.ts](../backend/src/tasks/tasks.service.ts) | Task business logic: membership check, CRUD, dependency validation/replacement, status update (OWNER or assignee), priority recalculation |
 | [backend/src/tasks/dto/create-task.dto.ts](../backend/src/tasks/dto/create-task.dto.ts) | Request DTO for task creation (`title`, `description?`, `deadline?`, `assigneeId?`, `criticality`, `dependsOnTaskIds?`) |
 | [backend/src/tasks/dto/update-task.dto.ts](../backend/src/tasks/dto/update-task.dto.ts) | Request DTO for task update (`PartialType(CreateTaskDto)`) |
 | [backend/src/tasks/dto/update-task-status.dto.ts](../backend/src/tasks/dto/update-task-status.dto.ts) | Request DTO for task status update (`status`) |
@@ -78,17 +78,18 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [backend/src/seeds/seed.ts](../backend/src/seeds/seed.ts) | Standalone TypeORM seed script for demo users/projects/tasks/dependencies with priority recalculation |
 | [backend/data-source.ts](../backend/data-source.ts) | TypeORM CLI DataSource config (used by `migration:*` scripts) |
 | [backend/tsconfig.migrations.json](../backend/tsconfig.migrations.json) | TypeScript config override for TypeORM CLI (CommonJS output) |
-| [backend/Dockerfile](../backend/Dockerfile) | Backend dev container image definition |
+| [backend/Dockerfile](../backend/Dockerfile) | Backend dev container image definition with entrypoint startup flow (migrations + seed + `start:dev`) |
+| [backend/docker-entrypoint.sh](../backend/docker-entrypoint.sh) | Container startup script: runs migrations, idempotent seed, then launches Nest dev server |
 | [backend/.env.example](../backend/.env.example) | Template for backend environment variables (copy to root `.env`) |
 | [frontend/](../frontend/) | React + Vite SPA |
 | [frontend/src/App.tsx](../frontend/src/App.tsx) | App router + session-restore flow (`/login`, `/register`, `/projects`, `/projects/:id` -> `ProjectDetailPage`, `/projects/:id/settings`) |
 | [frontend/src/components/layout/ProtectedRoute.tsx](../frontend/src/components/layout/ProtectedRoute.tsx) | Auth gate component with session-restore loading UI |
 | [frontend/src/components/layout/Navbar.tsx](../frontend/src/components/layout/Navbar.tsx) | Fixed top navigation with user name and logout action |
-| [frontend/src/components/tasks/TaskBoardTab.tsx](../frontend/src/components/tasks/TaskBoardTab.tsx) | Kanban board tab with `@dnd-kit` drag-and-drop, optimistic status update, rollback on API error, and owner/member role behavior |
-| [frontend/src/components/tasks/KanbanColumn.tsx](../frontend/src/components/tasks/KanbanColumn.tsx) | Droppable status column with sortable context, task count badge, and empty-state rendering |
-| [frontend/src/components/tasks/KanbanCard.tsx](../frontend/src/components/tasks/KanbanCard.tsx) | Sortable task card with deadline/criticality display and `TaskFormDialog` integration on click |
-| [frontend/src/components/tasks/TaskListTab.tsx](../frontend/src/components/tasks/TaskListTab.tsx) | Project detail list tab with assignee filter, sort menu, task table, owner actions, and mutation refresh handlers |
-| [frontend/src/components/tasks/TaskFormDialog.tsx](../frontend/src/components/tasks/TaskFormDialog.tsx) | Create/edit task dialog (react-hook-form + zod), assignee select, criticality select, dependency multi-select |
+| [frontend/src/components/tasks/TaskBoardTab.tsx](../frontend/src/components/tasks/TaskBoardTab.tsx) | Kanban board tab with `@dnd-kit` `rectIntersection`, optimistic status update, rollback on API error, and member drag restriction to own assigned tasks |
+| [frontend/src/components/tasks/KanbanColumn.tsx](../frontend/src/components/tasks/KanbanColumn.tsx) | Droppable status column with sortable context, task count badge, empty-state rendering, and `currentUserId` prop pass-through to cards |
+| [frontend/src/components/tasks/KanbanCard.tsx](../frontend/src/components/tasks/KanbanCard.tsx) | Sortable task card with assignee-aware drag lock, deadline/criticality display, and read-only `TaskFormDialog` for non-owners |
+| [frontend/src/components/tasks/TaskListTab.tsx](../frontend/src/components/tasks/TaskListTab.tsx) | Project detail list tab with assignee filter, sort menu spacing fix, status color badges, criticality badge parity with board, owner actions, and mutation refresh handlers |
+| [frontend/src/components/tasks/TaskFormDialog.tsx](../frontend/src/components/tasks/TaskFormDialog.tsx) | Create/edit/read-only task dialog (react-hook-form + zod) with assignee/criticality/dependency controls and outside-click close prevention |
 | [frontend/src/components/tasks/DeleteTaskDialog.tsx](../frontend/src/components/tasks/DeleteTaskDialog.tsx) | Destructive task delete confirmation using `AlertDialog` with async delete/error handling |
 | [frontend/src/components/ui/alert-dialog.tsx](../frontend/src/components/ui/alert-dialog.tsx) | shadcn/ui alert dialog primitives (generated) |
 | [frontend/src/components/ui/command.tsx](../frontend/src/components/ui/command.tsx) | shadcn/ui command palette primitives (generated) |
@@ -99,8 +100,8 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [frontend/src/components/ui/sonner.tsx](../frontend/src/components/ui/sonner.tsx) | shadcn/ui sonner wrapper exporting global toaster component |
 | [frontend/src/components/ui/table.tsx](../frontend/src/components/ui/table.tsx) | shadcn/ui table primitives (generated) |
 | [frontend/src/components/ui/tooltip.tsx](../frontend/src/components/ui/tooltip.tsx) | shadcn/ui tooltip primitives (generated) |
-| [frontend/src/components/projects/CreateProjectDialog.tsx](../frontend/src/components/projects/CreateProjectDialog.tsx) | New project dialog with prototype-aligned copy/styling, zod/react-hook-form validation, and API submit |
-| [frontend/src/components/projects/JoinProjectDialog.tsx](../frontend/src/components/projects/JoinProjectDialog.tsx) | Join project dialog with prototype-aligned copy/styling, invite-code validation, and API error handling |
+| [frontend/src/components/projects/CreateProjectDialog.tsx](../frontend/src/components/projects/CreateProjectDialog.tsx) | New project dialog with prototype-aligned copy/styling, zod/react-hook-form validation, API submit, label spacing class, and outside-click close prevention |
+| [frontend/src/components/projects/JoinProjectDialog.tsx](../frontend/src/components/projects/JoinProjectDialog.tsx) | Join project dialog with prototype-aligned copy/styling, invite-code validation, API error handling, label spacing class, and outside-click close prevention |
 | [frontend/src/components/projects/ProjectCard.tsx](../frontend/src/components/projects/ProjectCard.tsx) | Clickable project summary card with prototype-matched structure, role badge, and task progress |
 | [frontend/src/components/projects/RoleBadge.tsx](../frontend/src/components/projects/RoleBadge.tsx) | Owner/member badge element styled to match dashboard card prototype |
 | [frontend/src/components/projects/TaskProgressBar.tsx](../frontend/src/components/projects/TaskProgressBar.tsx) | Task progress row (`done/total` + percent) and fill bar for project cards |
@@ -108,7 +109,7 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [frontend/src/components/ui/dialog.tsx](../frontend/src/components/ui/dialog.tsx) | shadcn/ui dialog primitives (generated) |
 | [frontend/src/components/ui/progress.tsx](../frontend/src/components/ui/progress.tsx) | shadcn/ui progress primitive (generated) |
 | [frontend/src/components/ui/separator.tsx](../frontend/src/components/ui/separator.tsx) | shadcn/ui separator primitive (generated) |
-| [frontend/src/index.css](../frontend/src/index.css) | Global prototype-aligned styles for auth/projects/settings/task pages, including Kanban board/column/card styles |
+| [frontend/src/index.css](../frontend/src/index.css) | Global prototype-aligned styles for auth/projects/settings/task pages, including project dialog close-button visibility, select indicator spacing, status badges, weights/success styles, form-date styling, and Kanban column scroll behavior |
 | [frontend/src/store/auth.store.ts](../frontend/src/store/auth.store.ts) | Zustand auth state + token localStorage lifecycle |
 | [frontend/src/store/projects.store.ts](../frontend/src/store/projects.store.ts) | Zustand projects state (`projects`, `currentProject`) and CRUD-oriented actions |
 | [frontend/src/api/axios.ts](../frontend/src/api/axios.ts) | Main axios client with auth header + 401 refresh/retry interceptors |
@@ -116,16 +117,16 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [frontend/src/services/auth.service.ts](../frontend/src/services/auth.service.ts) | Frontend auth API wrappers (`register`, `login`, `refresh`, `logout`, `getMe`) |
 | [frontend/src/services/projects.service.ts](../frontend/src/services/projects.service.ts) | Frontend projects API wrappers (`getAll`, `create`, `getOne`, `update`, `remove`, `join`, `getInviteCode`) |
 | [frontend/src/pages/LoginPage.tsx](../frontend/src/pages/LoginPage.tsx) | Login form page (zod + react-hook-form + shadcn) |
-| [frontend/src/pages/ProjectDetailPage.tsx](../frontend/src/pages/ProjectDetailPage.tsx) | Project detail route (`/projects/:id`) with list tab + Kanban board tab, owner settings link, and project+tasks bootstrap loading |
+| [frontend/src/pages/ProjectDetailPage.tsx](../frontend/src/pages/ProjectDetailPage.tsx) | Project detail route (`/projects/:id`) with back link to projects, list tab + Kanban board tab, owner settings link, and project+tasks bootstrap loading |
 | [frontend/src/pages/ProjectsPage.tsx](../frontend/src/pages/ProjectsPage.tsx) | Projects dashboard route (`/projects`) with prototype-matched actions, card grid, and loading/empty/error states |
-| [frontend/src/pages/ProjectSettingsPage.tsx](../frontend/src/pages/ProjectSettingsPage.tsx) | Project settings route (`/projects/:id/settings`) with invite section, weights form (react-hook-form + zod), recalculation success/error states, and `AlertDialog` delete confirmation |
+| [frontend/src/pages/ProjectSettingsPage.tsx](../frontend/src/pages/ProjectSettingsPage.tsx) | Project settings route (`/projects/:id/settings`) with back link to project detail, invite section, styled weights grid/sum/success states, and `AlertDialog` delete confirmation |
 | [frontend/src/pages/RegisterPage.tsx](../frontend/src/pages/RegisterPage.tsx) | Register form page (zod + react-hook-form + shadcn) |
 | [frontend/src/schemas/auth.schemas.ts](../frontend/src/schemas/auth.schemas.ts) | Zod schemas + inferred form types for auth pages |
 | [frontend/src/schemas/projects.schemas.ts](../frontend/src/schemas/projects.schemas.ts) | Zod schemas + inferred form types for project create/join forms |
 | [frontend/src/schemas/tasks.schemas.ts](../frontend/src/schemas/tasks.schemas.ts) | Zod schema + inferred form values for task create/edit dialog |
 | [frontend/src/types/auth.types.ts](../frontend/src/types/auth.types.ts) | Shared TypeScript interfaces for auth payload/state |
 | [frontend/src/types/projects.types.ts](../frontend/src/types/projects.types.ts) | Shared TypeScript interfaces for project DTOs and request payloads (includes `members[]` and `weights` in update payload) |
-| [frontend/src/types/tasks.types.ts](../frontend/src/types/tasks.types.ts) | Shared TypeScript interfaces/constants for task DTOs, status options, and criticality badge options |
+| [frontend/src/types/tasks.types.ts](../frontend/src/types/tasks.types.ts) | Shared TypeScript interfaces/constants for task DTOs, status options (with `cssClass`), and criticality badge options |
 | [frontend/src/services/tasks.service.ts](../frontend/src/services/tasks.service.ts) | Frontend task API wrappers (`getAll`, `getOne`, `create`, `update`, `updateStatus`, `remove`) |
 | [frontend/src/store/tasks.store.ts](../frontend/src/store/tasks.store.ts) | Zustand tasks state (`tasks`, `sortBy`, `filterAssigneeId`) with mutation helpers |
 | [frontend/src/types/axios.d.ts](../frontend/src/types/axios.d.ts) | Axios module augmentation for `_retry` interceptor flag |

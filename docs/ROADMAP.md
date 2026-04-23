@@ -399,3 +399,282 @@ JWT_REFRESH_SECRET, JWT_REFRESH_EXPIRES_IN
 **Commit**: `test(frontend): Vitest + RTL component tests; fix: UI polish, responsive layout, empty states`
 **Agent**: `@agents/developer-frontend`, `@agents/tester`
 **Review**: `@agents/code-reviewer`
+
+---
+
+### Phase 13 — Bug Fixes & UI Polish
+
+**Scope**: Fix functionality bugs found during manual QA, automate Docker startup, and resolve UI/style inconsistencies across all pages.
+
+#### 1. Functionality
+
+- [ ] **1.1 — Back button navigation**
+  - Add `← Back to projects` button to `/projects/:id` page (left of Settings link)
+  - Change `/projects/:id/settings` back button label to `← Back to project` and target to `/projects/:id`
+
+- [ ] **1.2 — Board: member restrictions**
+  - Members can only drag cards assigned to them specifically (not all cards)
+  - Members open task cards in read-only view (cannot edit fields)
+  - Read-only dialog shows "Task details" title with all fields disabled and only a "Close" button
+
+- [ ] **1.3 — Board: drag detection fix**
+  - Change `DndContext` collision detection from `closestCenter` to `rectIntersection`
+  - In `handleDragEnd`, resolve target status when `over.id` is a task UUID (not a column ID) by looking up that task's current status
+
+#### 2. Docker
+
+- [ ] **2.1 — Auto migrations + seed on startup**
+  - Create `backend/docker-entrypoint.sh` that runs `migration:run` then `seed` then starts the server
+  - Update `backend/Dockerfile` to use the entrypoint script as `CMD`
+  - Verify seed script is idempotent (guards each insert with a `findOne` check)
+
+#### 3. UI
+
+- [ ] **3.1 — Project dialogs: backdrop + close behavior**
+  - Add `onInteractOutside={e => e.preventDefault()}` to `DialogContent` in `CreateProjectDialog` and `JoinProjectDialog`
+  - Dialog only closeable via the X button (top-right)
+  - Verify semi-transparent dark overlay renders behind modal
+  - Fix label-to-input spacing in project dialogs
+
+- [ ] **3.2 — List view: style fixes**
+  - Fix Sort dropdown checkmark overlap — add `mr-2` to `Check` icon in each `DropdownMenuItem`
+  - Verify Assignee filter `SelectItem` checkmark does not overlap option text
+
+- [ ] **3.3 — Task form dialog: style consistency**
+  - Add `onInteractOutside={e => e.preventDefault()}` to `DialogContent` in `TaskFormDialog`
+  - Fix Status / Assignee / Criticality select checkmark overlap (same fix as 3.2)
+  - Style `<input type="date">` to match `.form-input` via `.form-date` CSS class
+  - Fix `DependencySelect` trigger height/font to match other Select fields
+
+- [ ] **3.4 — Criticality badges: List = Board style**
+  - Replace inline Tailwind classes with `kanban-card__criticality` CSS class in `TaskListTab`
+
+- [ ] **3.5 — Status colored badges**
+  - Add `cssClass` field to `TASK_STATUS_OPTIONS` in `tasks.types.ts`
+  - To Do: no color (plain text badge), In Progress: amber, Done: green
+  - Add `.status-badge`, `.status-in-progress`, `.status-done` CSS classes
+  - Render status in List view inside a `<span className="status-badge ...">` element
+
+- [ ] **3.6 — Settings page: weights + danger zone styles**
+  - Add CSS classes: `.weights-grid`, `.weights-field`, `.weights-sum-display`, `.settings-success`, `.settings-success.visible`
+  - Update `ProjectSettingsPage.tsx` to use these classes (replace Tailwind utilities in weights section)
+  - Apply `className="settings-delete-btn"` to delete project button for prototype match
+  - Page must visually match `docs/index.html` prototype
+
+- [ ] **3.7 — Board: column overflow scrolling**
+  - Update `.kanban-column` CSS: add `display: flex; flex-direction: column; max-height: calc(100vh - 7rem)`
+  - Update `.kanban-column__cards` CSS: add `overflow-y: auto; flex: 1`
+  - Columns cap at viewport height and scroll internally
+
+- [ ] Quality gate: `npx tsc --noEmit && npm run test` — zero errors, no test failures
+- [ ] Manual test: full QA checklist from `.context/plan.md`
+
+**Commit**: `fix: navigation back buttons, board member restrictions, drag detection, docker entrypoint, UI/style polish`
+**Agent**: `@agents/developer-frontend`, `@agents/developer-devops`
+**Review**: `@agents/code-reviewer`
+
+---
+
+### Phase 14 — Remaining fixes (second pass)
+
+All items below were NOT completed in the first pass. Each UI step includes
+the exact JSX change required — do not paraphrase, apply verbatim.
+
+---
+
+#### 1. Bug fix: Board member drag returns 403
+
+**File:** `backend/src/tasks/tasks.controller.ts` (or equivalent update endpoint)
+
+The backend task status-update endpoint currently rejects requests from
+non-owners with 403. It must be changed to also allow updates when
+`req.user.id === task.assignee.id`.
+
+Find the guard/policy on the PATCH /tasks/:id endpoint and update the
+condition from:
+```ts
+if (project.ownerId !== userId) throw new ForbiddenException();
+```
+to:
+```ts
+if (project.ownerId !== userId && task.assigneeId !== userId) {
+  throw new ForbiddenException();
+}
+```
+Adjust field names to match actual entity structure.
+
+**Verify:** Log in as a member, open Board, drag a card assigned to that
+member — it moves and persists. Dragging another user's card does nothing.
+
+---
+
+#### 2. Modal windows: backdrop + X button not working
+
+**Root cause to investigate first:**
+Run `grep -n "DialogContent" frontend/src/components/projects/CreateProjectDialog.tsx`
+and `JoinProjectDialog.tsx`. If the component does not use Shadcn
+`DialogContent` but a custom div, the X button will never render and
+`onInteractOutside` has no effect.
+
+**Fix A — if using Shadcn Dialog:**
+
+In `CreateProjectDialog.tsx`, find `<DialogContent` and ensure it has:
+```tsx
+<DialogContent
+  className="create-project-dialog"
+  onInteractOutside={(e) => e.preventDefault()}
+>
+```
+Do the same in `JoinProjectDialog.tsx` and `TaskFormDialog.tsx`.
+
+**Fix B — if NOT using Shadcn Dialog (custom modal div):**
+
+Replace the custom modal structure with Shadcn `Dialog`. Import:
+```tsx
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+```
+Wrap content:
+```tsx
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogContent onInteractOutside={(e) => e.preventDefault()}>
+    <DialogHeader>
+      <DialogTitle>Join a project</DialogTitle>
+    </DialogHeader>
+    {/* existing form content */}
+  </DialogContent>
+</Dialog>
+```
+Shadcn `DialogContent` renders the X button and dark overlay automatically.
+
+**Verify:** Open Join Project — background darkens, X appears top-right,
+clicking outside does nothing, clicking X closes the modal.
+
+---
+
+#### 3. Label-to-input spacing in project dialogs
+
+In `CreateProjectDialog.tsx` and `JoinProjectDialog.tsx`, find each
+`<FormLabel>` (or `<label>`) and add `className="form-label"` if not present:
+```tsx
+// before
+<FormLabel>Title</FormLabel>
+// after
+<FormLabel className="form-label">Title</FormLabel>
+```
+CSS class `.form-label` already has `margin-bottom: 0.3125rem` in index.css.
+
+**Verify:** Visible gap between label text and input field in both dialogs.
+
+---
+
+#### 4. Sort dropdown checkmark overlap
+
+**File:** `frontend/src/components/tasks/TaskListTab.tsx`
+
+Find all `<DropdownMenuItem` elements inside the Sort menu. Each one
+contains a `<Check` icon. Add `mr-2` to each:
+```tsx
+// before
+<Check className={cn('h-4 w-4', sortBy === 'priority' ? 'opacity-100' : 'opacity-0')} />
+// after
+<Check className={cn('h-4 w-4 mr-2', sortBy === 'priority' ? 'opacity-100' : 'opacity-0')} />
+```
+Apply to every `DropdownMenuItem` in the sort menu (there should be 2–3).
+
+**Verify:** Sort dropdown options show checkmark with a gap before the label.
+
+---
+
+#### 5. Task form selects: checkmark overlap (Status, Assignee, Criticality)
+
+**File:** `frontend/src/components/tasks/TaskFormDialog.tsx`
+
+This affects Shadcn `SelectItem`. The fix is in the CSS, not JSX.
+In `frontend/src/index.css`, find or add:
+```css
+[data-radix-select-item] [data-radix-select-item-indicator] {
+  margin-right: 0.5rem;
+}
+```
+If the above selector doesn't work, inspect the rendered HTML in DevTools
+to find the actual class on the check indicator and add `margin-right: 0.5rem`
+to that class.
+
+**Verify:** Status/Assignee/Criticality dropdowns in New task and Edit task
+show checkmark with gap before option text.
+
+---
+
+#### 6. DependencySelect visual alignment
+
+**File:** `frontend/src/components/tasks/DependencySelect.tsx` (or wherever
+the Popover trigger Button is defined)
+
+Find the `<Button` that serves as the Popover trigger and set:
+```tsx
+// before
+<Button variant="outline" ...>
+// after
+<Button
+  variant="outline"
+  className="w-full justify-between h-[2.375rem] font-normal text-sm"
+  ...
+>
+```
+
+**Verify:** "Select dependencies..." trigger matches the height and font
+of the Status/Assignee/Criticality Select fields above it.
+
+---
+
+#### 7. Date input styling
+
+**File:** `frontend/src/index.css`
+
+Verify `.form-date` class exists with these exact properties. If missing
+or incomplete, add/replace:
+```css
+.form-date {
+  width: 100%;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--foreground);
+  background: var(--background);
+  height: 2.375rem;
+  padding: 0 0.75rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.form-date:focus {
+  border-color: var(--foreground);
+  box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.06);
+}
+```
+
+Then in `TaskFormDialog.tsx`, find the date input and confirm it has
+`className="form-date"`:
+```tsx
+<input type="date" className="form-date" ... />
+```
+
+**Verify:** Deadline input field visually matches the height, border, and
+font of other fields in the form.
+
+---
+
+#### Quality gate
+
+- `npx tsc --noEmit` — zero errors
+- Open each modal — backdrop darkens, X closes it, clicking outside does nothing
+- Board member drag: own card moves, other card stays
+- Sort dropdown: no checkmark overlap
+- Task form: all selects have properly spaced checkmarks
+- Dependency select: matches height of other selects
+- Date input: matches style of other inputs

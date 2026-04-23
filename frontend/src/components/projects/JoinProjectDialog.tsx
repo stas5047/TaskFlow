@@ -69,7 +69,7 @@ function JoinProjectDialog({ open, onOpenChange, onSuccess }: JoinProjectDialogP
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="join-project-dialog">
+      <DialogContent className="join-project-dialog" onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="join-project-dialog-title">Join a project</DialogTitle>
           <DialogDescription className="join-project-dialog-desc">
@@ -84,7 +84,7 @@ function JoinProjectDialog({ open, onOpenChange, onSuccess }: JoinProjectDialogP
               name="inviteCode"
               render={({ field }) => (
                 <FormItem className="join-project-form-item">
-                  <FormLabel className="join-project-form-label">Invite code</FormLabel>
+                  <FormLabel className="join-project-form-label form-label">Invite code</FormLabel>
                   <FormControl>
                     <Input className="join-project-form-input" placeholder="e.g. tf-x7k2m-9p3qw" {...field} />
                   </FormControl>

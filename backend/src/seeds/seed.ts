@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import * as bcrypt from 'bcrypt';
-import { DataSource, In } from 'typeorm';
+import { DataSource } from 'typeorm';
 import { RefreshToken } from '../auth/entities/refresh-token.entity';
 import { PriorityService } from '../priority/priority.service';
 import { ProjectMember } from '../projects/entities/project-member.entity';
@@ -13,12 +13,6 @@ import { User } from '../users/entities/user.entity';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { nanoid } = require('nanoid') as { nanoid: (size?: number) => string };
-
-const SEED_EMAILS = [
-  'user1@example.com',
-  'user2@example.com',
-  'user3@example.com',
-];
 
 const DAY_MS = 86_400_000;
 
@@ -65,181 +59,170 @@ async function runSeed(): Promise<void> {
     const taskRepository = dataSource.getRepository(Task);
     const taskDependencyRepository = dataSource.getRepository(TaskDependency);
 
-    const existingUsers = await userRepository.find({
-      where: { email: In(SEED_EMAILS) },
-    });
-    const existingUserIds = existingUsers.map((user) => user.id);
-
-    if (existingUserIds.length > 0) {
-      await projectRepository.delete({ ownerId: In(existingUserIds) });
-      await userRepository.delete({ email: In(SEED_EMAILS) });
+    const passwordHash = await bcrypt.hash('password123', 12);
+    async function ensureUser(name: string, email: string): Promise<User> {
+      const existing = await userRepository.findOne({ where: { email } });
+      if (existing) return existing;
+      return userRepository.save(userRepository.create({ name, email, passwordHash }));
     }
 
-    const passwordHash = await bcrypt.hash('password123', 12);
-
-    const [user1, user2, user3] = await userRepository.save(
-      userRepository.create([
-        { name: 'User One', email: 'user1@example.com', passwordHash },
-        { name: 'User Two', email: 'user2@example.com', passwordHash },
-        { name: 'User Three', email: 'user3@example.com', passwordHash },
-      ]),
-    );
-
-    const [project1, project2] = await projectRepository.save(
-      projectRepository.create([
-        {
-          title: 'Alpha Project',
+    async function ensureProject(title: string, ownerId: string): Promise<Project> {
+      const existing = await projectRepository.findOne({ where: { title, ownerId } });
+      if (existing) return existing;
+      return projectRepository.save(
+        projectRepository.create({
+          title,
           description: null,
-          ownerId: user1.id,
+          ownerId,
           inviteCode: nanoid(10),
           weightUrgency: 0.5,
           weightCriticality: 0.3,
           weightDependencies: 0.2,
-        },
-        {
-          title: 'Beta Project',
-          description: null,
-          ownerId: user1.id,
-          inviteCode: nanoid(10),
-          weightUrgency: 0.5,
-          weightCriticality: 0.3,
-          weightDependencies: 0.2,
-        },
-      ]),
-    );
+        }),
+      );
+    }
 
-    await memberRepository.save(
-      memberRepository.create([
-        {
-          projectId: project1.id,
-          userId: user1.id,
-          role: ProjectMemberRole.OWNER,
-        },
-        {
-          projectId: project1.id,
-          userId: user2.id,
-          role: ProjectMemberRole.MEMBER,
-        },
-        {
-          projectId: project2.id,
-          userId: user1.id,
-          role: ProjectMemberRole.OWNER,
-        },
-        {
-          projectId: project2.id,
-          userId: user3.id,
-          role: ProjectMemberRole.MEMBER,
-        },
-      ]),
-    );
+    async function ensureMember(projectId: string, userId: string, role: ProjectMemberRole): Promise<void> {
+      const existing = await memberRepository.findOne({ where: { projectId, userId } });
+      if (existing) return;
+      await memberRepository.save(memberRepository.create({ projectId, userId, role }));
+    }
+
+    async function ensureTask(input: {
+      projectId: string;
+      title: string;
+      status: TaskStatus;
+      deadline: Date | null;
+      assigneeId: string | null;
+      criticality: number;
+    }): Promise<Task> {
+      const existing = await taskRepository.findOne({ where: { projectId: input.projectId, title: input.title } });
+      if (existing) return existing;
+      return taskRepository.save(
+        taskRepository.create({
+          projectId: input.projectId,
+          title: input.title,
+          description: null,
+          status: input.status,
+          deadline: input.deadline,
+          assigneeId: input.assigneeId,
+          criticality: input.criticality,
+        }),
+      );
+    }
+
+    async function ensureDependency(taskId: string, dependsOnTaskId: string): Promise<void> {
+      const existing = await taskDependencyRepository.findOne({ where: { taskId, dependsOnTaskId } });
+      if (existing) return;
+      await taskDependencyRepository.save(taskDependencyRepository.create({ taskId, dependsOnTaskId }));
+    }
+
+    const [user1, user2, user3] = await Promise.all([
+      ensureUser('User One', 'user1@example.com'),
+      ensureUser('User Two', 'user2@example.com'),
+      ensureUser('User Three', 'user3@example.com'),
+    ]);
+
+    const [project1, project2] = await Promise.all([
+      ensureProject('Alpha Project', user1.id),
+      ensureProject('Beta Project', user1.id),
+    ]);
+
+    await Promise.all([
+      ensureMember(project1.id, user1.id, ProjectMemberRole.OWNER),
+      ensureMember(project1.id, user2.id, ProjectMemberRole.MEMBER),
+      ensureMember(project2.id, user1.id, ProjectMemberRole.OWNER),
+      ensureMember(project2.id, user3.id, ProjectMemberRole.MEMBER),
+    ]);
 
     const now = new Date();
-    const [, task2, task3, task4, task5, , task7, task8, task9, task10] =
-      await taskRepository.save(
-        taskRepository.create([
-          {
-            projectId: project1.id,
-            title: 'Design UI',
-            description: null,
-            status: TaskStatus.TODO,
-            deadline: addDays(now, 5),
-            assigneeId: null,
-            criticality: 5,
-          },
-          {
-            projectId: project1.id,
-            title: 'Setup DB',
-            description: null,
-            status: TaskStatus.DONE,
-            deadline: addDays(now, 2),
-            assigneeId: user2.id,
-            criticality: 4,
-          },
-          {
-            projectId: project1.id,
-            title: 'Write API',
-            description: null,
-            status: TaskStatus.IN_PROGRESS,
-            deadline: addDays(now, 10),
-            assigneeId: user1.id,
-            criticality: 3,
-          },
-          {
-            projectId: project1.id,
-            title: 'Write tests',
-            description: null,
-            status: TaskStatus.TODO,
-            deadline: addDays(now, 20),
-            assigneeId: user2.id,
-            criticality: 3,
-          },
-          {
-            projectId: project1.id,
-            title: 'Deploy staging',
-            description: null,
-            status: TaskStatus.TODO,
-            deadline: null,
-            assigneeId: null,
-            criticality: 2,
-          },
-          {
-            projectId: project1.id,
-            title: 'Code review',
-            description: null,
-            status: TaskStatus.TODO,
-            deadline: addDays(now, -2),
-            assigneeId: user2.id,
-            criticality: 1,
-          },
-          {
-            projectId: project2.id,
-            title: 'Init repo',
-            description: null,
-            status: TaskStatus.DONE,
-            deadline: addDays(now, 1),
-            assigneeId: user1.id,
-            criticality: 5,
-          },
-          {
-            projectId: project2.id,
-            title: 'Architecture doc',
-            description: null,
-            status: TaskStatus.IN_PROGRESS,
-            deadline: addDays(now, 7),
-            assigneeId: user3.id,
-            criticality: 4,
-          },
-          {
-            projectId: project2.id,
-            title: 'Security audit',
-            description: null,
-            status: TaskStatus.TODO,
-            deadline: addDays(now, 14),
-            assigneeId: null,
-            criticality: 5,
-          },
-          {
-            projectId: project2.id,
-            title: 'Final report',
-            description: null,
-            status: TaskStatus.TODO,
-            deadline: null,
-            assigneeId: user3.id,
-            criticality: 2,
-          },
-        ]),
-      );
+    await ensureTask({
+      projectId: project1.id,
+      title: 'Design UI',
+      status: TaskStatus.TODO,
+      deadline: addDays(now, 5),
+      assigneeId: null,
+      criticality: 5,
+    });
+    const task2 = await ensureTask({
+      projectId: project1.id,
+      title: 'Setup DB',
+      status: TaskStatus.DONE,
+      deadline: addDays(now, 2),
+      assigneeId: user2.id,
+      criticality: 4,
+    });
+    const task3 = await ensureTask({
+      projectId: project1.id,
+      title: 'Write API',
+      status: TaskStatus.IN_PROGRESS,
+      deadline: addDays(now, 10),
+      assigneeId: user1.id,
+      criticality: 3,
+    });
+    const task4 = await ensureTask({
+      projectId: project1.id,
+      title: 'Write tests',
+      status: TaskStatus.TODO,
+      deadline: addDays(now, 20),
+      assigneeId: user2.id,
+      criticality: 3,
+    });
+    const task5 = await ensureTask({
+      projectId: project1.id,
+      title: 'Deploy staging',
+      status: TaskStatus.TODO,
+      deadline: null,
+      assigneeId: null,
+      criticality: 2,
+    });
+    await ensureTask({
+      projectId: project1.id,
+      title: 'Code review',
+      status: TaskStatus.TODO,
+      deadline: addDays(now, -2),
+      assigneeId: user2.id,
+      criticality: 1,
+    });
+    const task7 = await ensureTask({
+      projectId: project2.id,
+      title: 'Init repo',
+      status: TaskStatus.DONE,
+      deadline: addDays(now, 1),
+      assigneeId: user1.id,
+      criticality: 5,
+    });
+    const task8 = await ensureTask({
+      projectId: project2.id,
+      title: 'Architecture doc',
+      status: TaskStatus.IN_PROGRESS,
+      deadline: addDays(now, 7),
+      assigneeId: user3.id,
+      criticality: 4,
+    });
+    const task9 = await ensureTask({
+      projectId: project2.id,
+      title: 'Security audit',
+      status: TaskStatus.TODO,
+      deadline: addDays(now, 14),
+      assigneeId: null,
+      criticality: 5,
+    });
+    const task10 = await ensureTask({
+      projectId: project2.id,
+      title: 'Final report',
+      status: TaskStatus.TODO,
+      deadline: null,
+      assigneeId: user3.id,
+      criticality: 2,
+    });
 
-    await taskDependencyRepository.save(
-      taskDependencyRepository.create([
-        { taskId: task3.id, dependsOnTaskId: task2.id },
-        { taskId: task4.id, dependsOnTaskId: task3.id },
-        { taskId: task5.id, dependsOnTaskId: task4.id },
-        { taskId: task8.id, dependsOnTaskId: task7.id },
-        { taskId: task10.id, dependsOnTaskId: task8.id },
-        { taskId: task10.id, dependsOnTaskId: task9.id },
-      ]),
-    );
+    await ensureDependency(task3.id, task2.id);
+    await ensureDependency(task4.id, task3.id);
+    await ensureDependency(task5.id, task4.id);
+    await ensureDependency(task8.id, task7.id);
+    await ensureDependency(task10.id, task8.id);
+    await ensureDependency(task10.id, task9.id);
 
     const priorityService = new PriorityService(
       taskRepository,

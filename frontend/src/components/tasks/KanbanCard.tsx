@@ -13,18 +13,19 @@ export interface KanbanCardProps {
   task: TaskResponse;
   projectId: string;
   isOwner: boolean;
+  currentUserId: string | null;
   members: ProjectMemberSummary[];
   tasks: TaskResponse[];
 }
 
-function KanbanCard({ task, projectId, isOwner, members, tasks }: KanbanCardProps) {
+function KanbanCard({ task, projectId, isOwner, currentUserId, members, tasks }: KanbanCardProps) {
   const setTasks = useTasksStore((state) => state.setTasks);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id,
-    disabled: !isOwner,
+    disabled: !isOwner && task.assignee?.id !== currentUserId,
   });
 
   const style: CSSProperties = {
@@ -50,7 +51,7 @@ function KanbanCard({ task, projectId, isOwner, members, tasks }: KanbanCardProp
         ref={setNodeRef}
         style={style}
         {...attributes}
-        {...(isOwner ? listeners : {})}
+        {...(!isOwner && task.assignee?.id !== currentUserId ? {} : listeners)}
         className={cn('kanban-card', isDragging && 'kanban-card--dragging')}
         role="button"
         tabIndex={0}
@@ -82,6 +83,7 @@ function KanbanCard({ task, projectId, isOwner, members, tasks }: KanbanCardProp
         tasks={tasks}
         editingTask={task}
         onSuccess={handleSuccess}
+        readOnly={!isOwner}
       />
     </>
   );
