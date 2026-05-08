@@ -109,7 +109,7 @@ Full-stack PoC for managing project tasks with automatic priority calculation.
 | [frontend/src/components/ui/dialog.tsx](../frontend/src/components/ui/dialog.tsx) | shadcn/ui dialog primitives (generated) |
 | [frontend/src/components/ui/progress.tsx](../frontend/src/components/ui/progress.tsx) | shadcn/ui progress primitive (generated) |
 | [frontend/src/components/ui/separator.tsx](../frontend/src/components/ui/separator.tsx) | shadcn/ui separator primitive (generated) |
-| [frontend/src/index.css](../frontend/src/index.css) | Global prototype-aligned styles for auth/projects/settings/task pages, including project dialog close-button visibility, select indicator spacing, status badges, weights/success styles, form-date styling, and Kanban column scroll behavior |
+| [frontend/src/index.css](../frontend/src/index.css) | Global prototype-aligned styles for auth/projects/settings/task pages, including separate modal window surfaces, project dialog close-button visibility, select indicator spacing, equal-width task form controls, status badges, weights/success styles, form-date styling, and Kanban column scroll behavior |
 | [frontend/src/store/auth.store.ts](../frontend/src/store/auth.store.ts) | Zustand auth state + token localStorage lifecycle |
 | [frontend/src/store/projects.store.ts](../frontend/src/store/projects.store.ts) | Zustand projects state (`projects`, `currentProject`) and CRUD-oriented actions |
 | [frontend/src/api/axios.ts](../frontend/src/api/axios.ts) | Main axios client with auth header + 401 refresh/retry interceptors |

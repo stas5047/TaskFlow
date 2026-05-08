@@ -239,7 +239,7 @@ function ProjectSettingsPage() {
                 <form onSubmit={handleSubmit(handleWeightsSave)} noValidate>
                   <div className="weights-grid">
                     <div className="weights-field weights-field--urgency">
-                      <label htmlFor="weight-urgency" className="form-label">W1 — Urgency</label>
+                      <label htmlFor="weight-urgency" className="form-label">W1 - Urgency</label>
                       <Controller
                         name="urgency"
                         control={control}
@@ -264,7 +264,7 @@ function ProjectSettingsPage() {
                     </div>
 
                     <div className="weights-field weights-field--criticality">
-                      <label htmlFor="weight-criticality" className="form-label">W2 — Criticality</label>
+                      <label htmlFor="weight-criticality" className="form-label">W2 - Criticality</label>
                       <Controller
                         name="criticality"
                         control={control}
@@ -289,7 +289,7 @@ function ProjectSettingsPage() {
                     </div>
 
                     <div className="weights-field weights-field--dependencies">
-                      <label htmlFor="weight-dependencies" className="form-label">W3 — Dependencies</label>
+                      <label htmlFor="weight-dependencies" className="form-label">W3 - Dependencies</label>
                       <Controller
                         name="dependencies"
                         control={control}
